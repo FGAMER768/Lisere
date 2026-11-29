@@ -383,3 +383,10 @@ tools/ffmpeg/
 # Generated update packages (published as GitHub release assets)
 Update/*.zip
 Update/*.sha256
+
+# Agent tooling, reinstalled from skills-lock.json (50 MB, not project code)
+.agents/skills/
+/ponytail/
+
+# Independent repository: github.com/FGAMER768/Lisere-Website
+/Lisere Website/
