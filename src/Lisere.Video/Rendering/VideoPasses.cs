@@ -136,7 +136,7 @@ public sealed class VideoPasses
         }
         finally
         {
-            TryDelete(transformsPath);
+            TempPath.Delete(transformsPath);
         }
     }
 
@@ -203,18 +203,4 @@ public sealed class VideoPasses
     internal static string FirstLine(string text) =>
         text.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
         ?? "erreur inconnue";
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
 }

@@ -109,7 +109,7 @@ namespace Lisere.Setup
             }
             finally
             {
-                TryDeleteDirectory(stagingDirectory);
+                TempPath.Delete(stagingDirectory);
             }
         }
 
@@ -330,7 +330,7 @@ namespace Lisere.Setup
             }
             finally
             {
-                TryDeleteFile(payloadArchive);
+                TempPath.Delete(payloadArchive);
             }
         }
 
@@ -402,7 +402,7 @@ namespace Lisere.Setup
             }
             else
             {
-                TryDeleteFile(desktop);
+                TempPath.Delete(desktop);
             }
         }
 
@@ -576,35 +576,5 @@ namespace Lisere.Setup
         private static bool IsOwnedDirectory(string path) =>
             File.Exists(Path.Combine(path, "Lisere.exe")) ||
             File.Exists(Path.Combine(path, InstallMarker));
-
-        private static void TryDeleteDirectory(string directory)
-        {
-            try
-            {
-                if (Directory.Exists(directory))
-                {
-                    Directory.Delete(directory, recursive: true);
-                }
-            }
-            catch (Exception exception)
-                when (exception is IOException or UnauthorizedAccessException)
-            {
-            }
-        }
-
-        private static void TryDeleteFile(string path)
-        {
-            try
-            {
-                if (File.Exists(path))
-                {
-                    File.Delete(path);
-                }
-            }
-            catch (Exception exception)
-                when (exception is IOException or UnauthorizedAccessException)
-            {
-            }
-        }
     }
 }

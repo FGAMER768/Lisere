@@ -110,7 +110,7 @@ public static class UninstallService
             when (exception is IOException or UnauthorizedAccessException or
                   InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            TryDelete(workDirectory);
+            TempPath.Delete(workDirectory);
             throw new UninstallException(
                 UninstallError.LaunchFailed,
                 "The uninstall process could not be started.",
@@ -165,21 +165,6 @@ public static class UninstallService
             {
                 process.Dispose();
             }
-        }
-    }
-
-    private static void TryDelete(string directory)
-    {
-        try
-        {
-            if (Directory.Exists(directory))
-            {
-                Directory.Delete(directory, recursive: true);
-            }
-        }
-        catch (Exception exception)
-            when (exception is IOException or UnauthorizedAccessException)
-        {
         }
     }
 }

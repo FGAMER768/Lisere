@@ -27,7 +27,7 @@ public static class UpdateInstaller
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException)
         {
-            TryDelete(probe);
+            TempPath.Delete(probe);
             throw new UpdateException(
                 "errorUpdateAccess",
                 "The application folder is not writable.",
@@ -111,21 +111,6 @@ public static class UpdateInstaller
                 "errorUpdateInstall",
                 "The update process could not be started.",
                 exception);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException)
-        {
         }
     }
 }

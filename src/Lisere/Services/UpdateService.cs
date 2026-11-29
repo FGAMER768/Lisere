@@ -164,7 +164,7 @@ public sealed class UpdateService : IUpdateService
         {
             if (!launched)
             {
-                TryDelete(workDirectory);
+                TempPath.Delete(workDirectory);
             }
         }
     }
@@ -249,22 +249,6 @@ public sealed class UpdateService : IUpdateService
                 "errorUpdateChecksum",
                 "The update checksum could not be downloaded.",
                 exception);
-        }
-    }
-
-    private static void TryDelete(string directory)
-    {
-        try
-        {
-            if (Directory.Exists(directory))
-            {
-                Directory.Delete(directory, recursive: true);
-            }
-        }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException)
-        {
-            // A leftover temporary directory is safe to remove on the next run.
         }
     }
 }

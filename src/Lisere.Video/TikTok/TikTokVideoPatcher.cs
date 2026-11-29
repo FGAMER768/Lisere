@@ -111,7 +111,7 @@ public sealed class TikTokVideoPatcher : ITikTokVideoPatcher
         }
         catch
         {
-            TryDelete(tempPath);
+            TempPath.Delete(tempPath);
             throw;
         }
 
@@ -203,23 +203,6 @@ public sealed class TikTokVideoPatcher : ITikTokVideoPatcher
         "free"u8.CopyTo(header[4..]);
         output.Write(header);
         output.Write(text);
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
     }
 
     private sealed record SamplePatch(long Offset, byte[] Bytes);

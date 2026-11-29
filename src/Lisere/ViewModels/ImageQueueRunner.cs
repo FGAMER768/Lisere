@@ -48,7 +48,7 @@ public sealed class ImageQueueRunner
             {
                 if (!targetExisted)
                 {
-                    TryDelete(job.OutputPath);
+                    TempPath.Delete(job.OutputPath);
                 }
 
                 job.State = ImageQueueState.Cancelled;
@@ -60,7 +60,7 @@ public sealed class ImageQueueRunner
             {
                 if (!targetExisted)
                 {
-                    TryDelete(job.OutputPath);
+                    TempPath.Delete(job.OutputPath);
                 }
 
                 job.State = ImageQueueState.Failed;
@@ -70,22 +70,5 @@ public sealed class ImageQueueRunner
         }
 
         return new ImageQueueRunResult(completed, failed, canceled);
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
     }
 }

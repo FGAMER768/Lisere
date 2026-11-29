@@ -267,7 +267,7 @@ public sealed class VideoRenderService : IVideoRenderService
         }
         finally
         {
-            TryDeleteDirectory(temporaryDirectory);
+            TempPath.Delete(temporaryDirectory);
         }
     }
 
@@ -666,20 +666,6 @@ public sealed class VideoRenderService : IVideoRenderService
             writer.Close();
         }
         catch (Exception exception) when (exception is IOException or ObjectDisposedException)
-        {
-        }
-    }
-
-    private static void TryDeleteDirectory(string path)
-    {
-        try
-        {
-            if (Directory.Exists(path))
-            {
-                Directory.Delete(path, recursive: true);
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
         }
     }

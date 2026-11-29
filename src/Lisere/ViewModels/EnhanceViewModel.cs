@@ -579,7 +579,7 @@ public sealed partial class EnhanceViewModel : ObservableObject, IDisposable
         {
             if (!targetExisted)
             {
-                TryDelete(path);
+                TempPath.Delete(path);
             }
 
             SetStatus("statusCanceled");
@@ -1169,21 +1169,6 @@ public sealed partial class EnhanceViewModel : ObservableObject, IDisposable
     }
 
     private void CancelPresetEstimation() => _presetCancellation?.Cancel();
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // A partial export that cannot be removed must not hide the cancel.
-        }
-    }
 
     private void ReportPreview(double percent) =>
         _dialogService.UpdateWait(RenderReassurance.Reassure(_localization, percent), percent);
