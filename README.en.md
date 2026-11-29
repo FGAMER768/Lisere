@@ -473,7 +473,7 @@ scripts/           ffmpeg, publishing, installer, signing
 <details>
 <summary>🧪 Tests and publishing</summary>
 
-The suite has **581 tests** (140 Core, 61 Ai, 98 Video, 282 App) with 0 build warnings.
+The suite has **582 tests** (140 Core, 62 Ai, 98 Video, 282 App) with 0 build warnings.
 Video integration tests generate a clip with FFmpeg and check rendering, audio,
 deinterlacing, exact size, cancellation and preview extraction; they are skipped when
 FFmpeg is missing. Presets are covered with synthetic JSON and, when

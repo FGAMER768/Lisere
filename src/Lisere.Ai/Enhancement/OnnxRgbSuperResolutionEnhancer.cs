@@ -94,14 +94,19 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
         _host.Get(ValidateSession);
         var stopwatch = Stopwatch.StartNew();
 
-        // L'accentuation passe après le modèle : appliquée avant, son halo est
-        // amplifié par l'échelle et brûle des taches noires.
+        // L'accentuation et la récupération de détail passent après le modèle :
+        // appliquées avant, leurs dépassements sont amplifiés par l'échelle et
+        // brûlent des taches noires.
         var sharpen = request.ClampedParameters.Sharpen;
+        var details = request.ClampedParameters.RecoverDetails;
+        var preClean = sharpen > 0 || details > 0
+            ? request.ClampedParameters with { Sharpen = 0, RecoverDetails = 0 }
+            : request.ClampedParameters;
 
         // Pre-clean with the classical knobs (compression, noise, AA/deblur).
         var preCleaned = EnhancementPipeline.Enhance(
             source,
-            sharpen > 0 ? request.ClampedParameters with { Sharpen = 0 } : request.ClampedParameters,
+            preClean,
             0.0,
             0.0,
             detailOnLumaOnly: request.DetailOnLumaOnly);
@@ -131,6 +136,16 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
                 (int)(sharpen * EnhancementTuning.Pipeline.SharpenPercentScale / 100.0),
                 EnhancementTuning.Pipeline.SharpenThreshold,
                 EnhancementTuning.Pipeline.SharpenOvershoot);
+        }
+
+        if (details > 0)
+        {
+            output = EnhancementPipeline.Enhance(
+                output,
+                new EnhancementParameters(0, 0, 0, details, 0, 0),
+                0.0,
+                0.0,
+                detailOnLumaOnly: request.DetailOnLumaOnly);
         }
 
         var recovered = Math.Clamp(request.RecoverOriginalDetail, 0.0, 100.0) / 100.0;
