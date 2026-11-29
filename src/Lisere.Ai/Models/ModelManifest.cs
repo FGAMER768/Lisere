@@ -19,8 +19,9 @@ public sealed record ModelManifest(
     double SecondsPerMegapixel = 0.0,
     // Modèle trop lent pour une frame de vidéo : la page Vidéo ne le propose pas.
     bool PhotoOnly = false,
-    // Modèle que DirectML refuse (Reshape dynamique) : on ouvre la session sur le CPU.
-    bool CpuOnly = false);
+    // Multiple imposé à la taille d'entrée : HAT partitionne en fenêtres de 16
+    // et son Reshape échoue sur 264 (tuile 256 plus le contexte). 1 = libre.
+    int TileAlign = 1);
 
 public sealed record CatalogModel(
     ModelManifest Manifest,

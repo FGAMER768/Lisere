@@ -1,5 +1,4 @@
 using Lisere.Ai.Models;
-using Lisere.Ai.Onnx;
 
 namespace Lisere.Ai.Enhancement;
 
@@ -34,15 +33,11 @@ public static class FrameEnhancerCatalog
             {
                 // A colour model rebuilds the three planes at once; a luma model
                 // only sharpens the luminance and resamples the chroma.
-                var provider = model.Manifest.CpuOnly
-                    ? OnnxExecutionProvider.Cpu
-                    : OnnxExecutionProvider.Auto;
-
                 IFrameEnhancer inner = string.Equals(
                     model.Manifest.Plane,
                     "rgb",
                     StringComparison.OrdinalIgnoreCase)
-                    ? new OnnxRgbSuperResolutionEnhancer(model, provider: provider)
+                    ? new OnnxRgbSuperResolutionEnhancer(model)
                     : new OnnxSuperResolutionEnhancer(model);
 
                 engines.Add(new FrameLookEnhancer(inner));

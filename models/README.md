@@ -129,10 +129,12 @@ La tuile de 512 px échoue sur DirectML avec un iGPU (« ressources mémoire ins
 C'est pour cette raison que l'entrée porte `"photoOnly": true` : la page Vidéo ne le propose
 pas, un clip de 12 s en 4K demanderait 26 jours. La vidéo reste sur les shaders classiques.
 
-L'entrée porte aussi `"cpuOnly": true` : DirectML abandonne sur le `Reshape` dynamique du
-bloc d'attention pour les tailles de tuile réelles, alors que le GPU n'apporte rien
-(28 s côté DirectML contre 34 s côté CPU). La session est donc ouverte sur le CPU, qui est
-certain de produire l'image.
+L'entrée porte aussi `"tileAlign": 16` : le réseau partitionne en fenêtres de 16 px et son
+`Reshape` échoue sur toute taille qui n'en est pas multiple — une tuile de bord de 264 px
+(256 plus 8 px de contexte) le faisait planter. Le moteur complète la tuile à droite et en
+bas jusqu'au multiple, puis ne recopie que le cœur. DirectML accepte alors les tuiles et
+reste le plus rapide (33,8 s contre 40,5 s au CPU pour 272 px) : la session reste en `Auto`,
+donc sur le GPU quand il y en a un.
 
 ### Pourquoi pas le « Digital Art » d'Upscayl ?
 

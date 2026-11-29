@@ -19,6 +19,7 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
     private readonly CatalogModel _model;
     private readonly int _coreSize;
     private readonly int _overlap;
+    private readonly int _align;
     private readonly OnnxSessionHost _host;
 
     public OnnxRgbSuperResolutionEnhancer(
@@ -32,6 +33,7 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
         _model = model;
         _coreSize = model.Manifest.TileSize > 0 ? model.Manifest.TileSize : 256;
         _overlap = Math.Min(overlap, _coreSize / 4);
+        _align = Math.Max(1, model.Manifest.TileAlign);
         _host = new OnnxSessionHost(model.FullPath, provider);
     }
 
@@ -148,8 +150,15 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
             var tile = tiles[index];
             cancellationToken.ThrowIfCancellationRequested();
 
-            var inputWidth = tile.Width + tile.ContextLeft + tile.ContextRight;
-            var inputHeight = tile.Height + tile.ContextTop + tile.ContextBottom;
+            // Une tuile de bord ne tombe pas sur le multiple attendu par le
+            // réseau : on complète à droite et en bas, puis on ne recopie que
+            // le cœur, donc le remplissage ne sort jamais dans l'image.
+            var inputWidth = RoundUp(
+                tile.Width + tile.ContextLeft + tile.ContextRight,
+                _align);
+            var inputHeight = RoundUp(
+                tile.Height + tile.ContextTop + tile.ContextBottom,
+                _align);
 
             var input = FillTile(image, tile, inputWidth, inputHeight);
             RunTileInto(input, inputWidth, inputHeight, tile, destination, outputWidth);
@@ -266,6 +275,9 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
             }
         }
     }
+
+    private static int RoundUp(int value, int align) =>
+        align == 1 ? value : (value + align - 1) / align * align;
 
     private static byte ToByte(float value) =>
         (byte)Math.Clamp(
