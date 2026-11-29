@@ -12,9 +12,11 @@ namespace Lisere.Services;
 /// modèle est absent ou que le moteur échoue, la détection renvoie une liste
 /// vide et le rendu retombe sur la texture de peau habituelle.
 /// </summary>
-public sealed class LazyFaceDetector : IFaceDetector, IDisposable
+public sealed class LazyFaceDetector(string? modelsDirectory = null) : IFaceDetector, IDisposable
 {
-    private readonly Lazy<YuNetFaceDetector?> _detector = new(Create, isThreadSafe: true);
+    private readonly Lazy<YuNetFaceDetector?> _detector = new(
+        () => Create(modelsDirectory),
+        isThreadSafe: true);
 
     public IReadOnlyList<FaceBox> Detect(
         RgbImage image,
@@ -29,9 +31,9 @@ public sealed class LazyFaceDetector : IFaceDetector, IDisposable
         }
     }
 
-    private static YuNetFaceDetector? Create()
+    private static YuNetFaceDetector? Create(string? modelsDirectory)
     {
-        var directory = ModelCatalog.DiscoverDirectory();
+        var directory = ModelCatalog.DiscoverDirectory(modelsDirectory);
         if (directory is null)
         {
             return null;
