@@ -1305,6 +1305,24 @@ public class VideoViewModelTests
         Assert.True(condition(), because);
     }
 
+    [Fact]
+    public void PhotoOnlyModelsStayOffTheVideoPage()
+    {
+        var engines = new IFrameEnhancer[]
+        {
+            new FakeEngine(id: "lisere.classic"),
+            new FakeEngine(
+                id: "hat-real-x4",
+                family: EnhancementEngineFamily.NeuralSuperResolution,
+                photoOnly: true)
+        };
+
+        var viewModel = CreateViewModel(engines: engines);
+
+        Assert.DoesNotContain(viewModel.Engines, option => option.Enhancer.Id == "hat-real-x4");
+        Assert.Contains(viewModel.Engines, option => option.Enhancer.Id == "lisere.classic");
+    }
+
     private static VideoViewModel CreateViewModel(
         FakeDialogService? dialogs = null,
         FakeVideoRenderer? renderer = null,

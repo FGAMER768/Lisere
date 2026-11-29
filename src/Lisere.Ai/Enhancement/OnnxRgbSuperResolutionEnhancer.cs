@@ -52,6 +52,8 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
 
     public bool IsVerified => _model.IsVerified;
 
+    public bool IsPhotoOnly => _model.Manifest.PhotoOnly;
+
     public string? UnavailableReason => _model.Issue;
 
     public int NativeScale => Math.Clamp(_model.Manifest.Scale, 1, 4);

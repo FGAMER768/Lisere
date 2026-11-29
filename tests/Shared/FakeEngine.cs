@@ -15,7 +15,8 @@ public sealed class FakeEngine(
     TimeSpan? delay = null,
     int throwOnFrame = -1,
     bool cloneResult = true,
-    bool honorCancellation = false) : IFrameEnhancer
+    bool honorCancellation = false,
+    bool photoOnly = false) : IFrameEnhancer
 {
     public string Id => id;
 
@@ -30,6 +31,8 @@ public sealed class FakeEngine(
     public string? UnavailableReason => available ? null : "modèle absent";
 
     public int NativeScale => 1;
+
+    public bool IsPhotoOnly => photoOnly;
 
     public double SecondsPerMegapixel => secondsPerMegapixel;
 

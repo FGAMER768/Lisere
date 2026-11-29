@@ -16,7 +16,9 @@ public sealed record ModelManifest(
     string Description,
     // Coût mesuré du modèle, en secondes par mégapixel d'entrée. Sert à annoncer
     // une durée honnête avant un rendu neuronal ; 0 laisse l'estimation générique.
-    double SecondsPerMegapixel = 0.0);
+    double SecondsPerMegapixel = 0.0,
+    // Modèle trop lent pour une frame de vidéo : la page Vidéo ne le propose pas.
+    bool PhotoOnly = false);
 
 public sealed record CatalogModel(
     ModelManifest Manifest,

@@ -81,6 +81,13 @@ public interface IFrameEnhancer : IDisposable
     bool IsPassthrough => false;
 
     /// <summary>
+    /// Vrai pour un modèle réservé aux photos : trop lent pour une frame de
+    /// vidéo, la page Vidéo ne le propose pas plutôt que d'annoncer un rendu
+    /// qui durerait des heures.
+    /// </summary>
+    bool IsPhotoOnly => false;
+
+    /// <summary>
     /// Coût mesuré du moteur en secondes par mégapixel source. Zéro quand le
     /// moteur n'a rien mesuré : l'appelant retombe alors sur son estimation
     /// générique plutôt que d'inventer un chiffre.

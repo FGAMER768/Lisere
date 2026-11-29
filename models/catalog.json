@@ -66,6 +66,23 @@
       "description": "Real-ESRGAN AnimeVideo v3 (SRVGGNetCompact) : version rapide pour les frames d'animation, plus douce que le modèle image. Conçue pour la vidéo."
     },
     {
+      "id": "hat-real-x4",
+      "displayName": "Real-HAT-GAN ×4 (photo)",
+      "family": "super-resolution",
+      "file": "onnx/hat-real-x4.onnx",
+      "sha256": "a830e87d39e41039cd0770b787bf0433fd53f33d86705c941946f9dc140558ba",
+      "scale": 4,
+      "inputName": "input",
+      "outputName": "output",
+      "tileSize": 256,
+      "plane": "rgb",
+      "secondsPerMegapixel": 429,
+      "photoOnly": true,
+      "license": "Apache-2.0",
+      "source": "https://github.com/XPixelGroup/HAT",
+      "description": "Real-HAT-GAN SRx4 sharper (attention hybride) : peau, cheveux et tissu reconstruits au lieu d'être lissés. Mesuré à 28 s par tuile de 256 px sur iGPU, soit près d'une heure pour une photo 4K : réservé aux photos, jamais proposé en vidéo."
+    },
+    {
       "id": "realplksr-denoise-1x",
       "displayName": "Nettoyage photo 1×",
       "family": "restoration",

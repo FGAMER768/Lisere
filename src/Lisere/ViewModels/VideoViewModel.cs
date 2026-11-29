@@ -252,6 +252,7 @@ public sealed partial class VideoViewModel : ObservableObject, IDisposable
         ColorPresets = ColorPresetCatalog.Create(Strings);
 
         var realEngines = engines
+            .Where(enhancer => !enhancer.IsPhotoOnly)
             .Select(enhancer => new VideoEngineOption(
                 enhancer,
                 enhancer.IsAvailable

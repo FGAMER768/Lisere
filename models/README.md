@@ -16,6 +16,7 @@ découvert automatiquement (dossier de l'application, variable
 | `onnx/realesrgan-x4plus-anime-6b.onnx` | Real-ESRGAN Anime 6B ×4, spécialisé animation et art digital. |
 | `onnx/realesr-animevideov3-x4.onnx` | Real-ESRGAN AnimeVideo v3 ×4, version rapide pour la vidéo. |
 | `onnx/LICENSE-real-esrgan` | Licence BSD-3-Clause des poids Real-ESRGAN (général, anime et vidéo). |
+| `onnx/hat-real-x4.onnx` | Real-HAT-GAN SRx4 sharper, super-résolution RVB de qualité maximale, réservée aux photos. |
 | `onnx/1xDeNoise_realplksr_otf_fp32.onnx` | Nettoyage 1× RealPLKSR : débruit sans changer la taille. |
 | `onnx/LICENSE-realplksr` | Licence CC-BY-4.0 du modèle RealPLKSR. |
 | `onnx/rife49.onnx` | RIFE 4.9 (Practical-RIFE), interpolation d'images, export ONNX communautaire. |
@@ -107,6 +108,26 @@ le modèle image, mais beaucoup plus économe. Coût mesuré (DirectML) : enviro
 1,7× plus rapide que le Real-ESRGAN général x4v3. C'est le moteur à choisir
 pour les aperçus et les exports vidéo d'animation ; il passe aussi par
 `OnnxRgbSuperResolutionEnhancer`.
+
+## Modèle HAT « sharper » (photo uniquement)
+
+- **Source** : <https://github.com/XPixelGroup/HAT> (`Real_HAT_GAN_SRx4_sharper.pth`), export ONNX
+  communautaire <https://github.com/puff-dayo/HAT-GUI> ; le script d'export (AGPL-3.0) n'est pas
+  repris dans le dépôt, seuls les poids le sont.
+- **Auteur / licence** : Chen et al. (CVPR 2023), poids Apache-2.0 (`onnx/LICENSE`).
+- **Entrée** : `input`, tenseur `1×3×H×W`, RVB planaire dans `[0,1]`, `H` et `W` libres.
+- **Sortie** : `output`, tenseur `1×3×4H×4W`, facteur ×4.
+- **SHA-256** : `a830e87d39e41039cd0770b787bf0433fd53f33d86705c941946f9dc140558ba`
+- **Taille** : 154,4 Mo, la plus lourde du catalogue.
+
+C'est le seul modèle qui reconstruit de la **texture réelle** sur nos sources : pores, poils de
+barbe et fibres de tissu, là où le pipeline classique ne peut qu'accentuer ce qui existe déjà.
+
+Coût mesuré (DirectML et CPU, tuile 256, après chauffe) : **28 s par tuile**, soit
+**429 s par mégapixel source** — environ 1 h pour une photo 4K, 26 min pour une frame 1080p.
+La tuile de 512 px échoue sur DirectML avec un iGPU (« ressources mémoire insuffisantes »).
+C'est pour cette raison que l'entrée porte `"photoOnly": true` : la page Vidéo ne le propose
+pas, un clip de 12 s en 4K demanderait 26 jours. La vidéo reste sur les shaders classiques.
 
 ### Pourquoi pas le « Digital Art » d'Upscayl ?
 
@@ -247,6 +268,7 @@ Get-FileHash models\onnx\super-resolution-10.onnx -Algorithm SHA256
 Get-FileHash models\onnx\realesr-general-x4v3.onnx -Algorithm SHA256
 Get-FileHash models\onnx\realesrgan-x4plus-anime-6b.onnx -Algorithm SHA256
 Get-FileHash models\onnx\realesr-animevideov3-x4.onnx -Algorithm SHA256
+Get-FileHash models\onnx\hat-real-x4.onnx -Algorithm SHA256
 Get-FileHash models\onnx\1xDeNoise_realplksr_otf_fp32.onnx -Algorithm SHA256
 Get-FileHash models\onnx\rife49.onnx -Algorithm SHA256
 Get-FileHash models\onnx\face_detection_yunet_2023mar.onnx -Algorithm SHA256
@@ -259,7 +281,8 @@ Get-FileHash models\onnx\face_detection_yunet_2023mar.onnx -Algorithm SHA256
 2. Calculer son empreinte SHA-256.
 3. Ajouter une entrée dans `catalog.json` avec `id`, `displayName`, `family`,
    `file`, `sha256`, `scale`, `inputName`, `outputName`, `tileSize`, `plane`,
-   `license`, `source`, `description`.
+   `license`, `source`, `description`, et `photoOnly: true` pour un modèle trop lent
+   pour la vidéo.
 4. Si le contrat d'inférence diffère (entrée RGB, échelle dynamique, plusieurs
    entrées), ajouter une implémentation de `IFrameEnhancer` dans `Lisere.Ai`.
 

@@ -51,6 +51,8 @@ public sealed class FrameLookEnhancer : IFrameEnhancer, IFrameStageTimingsProvid
 
     public bool IsPassthrough => _inner.IsPassthrough;
 
+    public bool IsPhotoOnly => _inner.IsPhotoOnly;
+
     public string? ActiveProvider => _inner.ActiveProvider;
 
     public string? ProviderFallbackReason => _inner.ProviderFallbackReason;
