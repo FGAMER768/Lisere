@@ -18,7 +18,9 @@ public sealed record ModelManifest(
     // une durée honnête avant un rendu neuronal ; 0 laisse l'estimation générique.
     double SecondsPerMegapixel = 0.0,
     // Modèle trop lent pour une frame de vidéo : la page Vidéo ne le propose pas.
-    bool PhotoOnly = false);
+    bool PhotoOnly = false,
+    // Modèle que DirectML refuse (Reshape dynamique) : on ouvre la session sur le CPU.
+    bool CpuOnly = false);
 
 public sealed record CatalogModel(
     ModelManifest Manifest,

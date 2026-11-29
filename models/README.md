@@ -129,6 +129,11 @@ La tuile de 512 px échoue sur DirectML avec un iGPU (« ressources mémoire ins
 C'est pour cette raison que l'entrée porte `"photoOnly": true` : la page Vidéo ne le propose
 pas, un clip de 12 s en 4K demanderait 26 jours. La vidéo reste sur les shaders classiques.
 
+L'entrée porte aussi `"cpuOnly": true` : DirectML abandonne sur le `Reshape` dynamique du
+bloc d'attention pour les tailles de tuile réelles, alors que le GPU n'apporte rien
+(28 s côté DirectML contre 34 s côté CPU). La session est donc ouverte sur le CPU, qui est
+certain de produire l'image.
+
 ### Pourquoi pas le « Digital Art » d'Upscayl ?
 
 Le modèle `digital-art-4x` d'Upscayl a été mesuré sur le même protocole : sa
