@@ -15,6 +15,7 @@ using Lisere.Video.Probing;
 using Lisere.Video.Rendering;
 using Lisere.Video.TikTok;
 using Lisere.ViewModels;
+using Lisere.TestSupport;
 
 namespace Lisere.App.Tests;
 
@@ -248,8 +249,8 @@ public class VideoViewModelTests
     [Fact]
     public void ChoosingAnAnimeEngineReplacesTheChromaPresetWithAuto()
     {
-        var classic = new FakeEngine(unavailable: false, id: "lisere.classic");
-        var anime = new FakeEngine(unavailable: false, id: "realesr-animevideov3");
+        var classic = new FakeEngine(id: "lisere.classic");
+        var anime = new FakeEngine(id: "realesr-animevideov3");
         var viewModel = CreateViewModel(engines: [classic, anime]);
 
         Assert.Equal(EnhancementMode.ChromaEnhanceMain, viewModel.SelectedPreset?.Mode);
@@ -294,7 +295,7 @@ public class VideoViewModelTests
     [Fact]
     public async Task ManualColorGradeSendsSliderSettingsToTheFrame()
     {
-        var engine = new FakeEngine(unavailable: false);
+        var engine = new FakeEngine();
         var viewModel = CreateViewModel(engine: engine);
         await viewModel.OpenCommand.ExecuteAsync(null);
 
@@ -316,7 +317,7 @@ public class VideoViewModelTests
     [Fact]
     public async Task TheSelectedColorGradeReachesThePreviewAndTheRender()
     {
-        var engine = new FakeEngine(unavailable: false);
+        var engine = new FakeEngine();
         var renderer = new FakeVideoRenderer();
         var viewModel = CreateViewModel(renderer: renderer, engine: engine);
         await viewModel.OpenCommand.ExecuteAsync(null);
@@ -1215,9 +1216,7 @@ public class VideoViewModelTests
         // Le moteur met 300 ms par image : à 10 i/s il n'en calcule qu'une sur
         // trois. La lecture doit sauter les autres au lieu de ralentir.
         var shown = new List<int>();
-        var engine = new FakeEngine(
-            unavailable: false,
-            delay: TimeSpan.FromMilliseconds(300));
+        var engine = new FakeEngine(delay: TimeSpan.FromMilliseconds(300));
         var viewModel = CreateViewModel(
             engine: engine,
             extractor: new MarkedFrameExtractor(),
@@ -1276,20 +1275,20 @@ public class VideoViewModelTests
     [Fact]
     public async Task ScrubbingEnhancesTheFrameOnlyWhenAPreviewExists()
     {
-        var engine = new FakeEngine(unavailable: false);
+        var engine = new FakeEngine();
         var viewModel = CreateViewModel(engine: engine);
         await viewModel.OpenCommand.ExecuteAsync(null);
 
         viewModel.PreviewPositionPercent = 40;
         await Task.Delay(300);
-        Assert.Equal(0, engine.EnhanceCount);
+        Assert.Equal(0, engine.Calls);
 
         await viewModel.RefreshPreviewCommand.ExecuteAsync(null);
-        Assert.Equal(1, engine.EnhanceCount);
+        Assert.Equal(1, engine.Calls);
 
         viewModel.PreviewPositionPercent = 70;
         await WaitForAsync(
-            () => engine.EnhanceCount >= 2,
+            () => engine.Calls >= 2,
             "a live preview should enhance the frame under the playhead");
         Assert.True(viewModel.HasPreview);
     }
@@ -1322,7 +1321,7 @@ public class VideoViewModelTests
     {
         engines ??= new List<IFrameEnhancer>
         {
-            engine ?? new FakeEngine(unavailableEngine)
+            engine ?? new FakeEngine(id: "fake", available: !unavailableEngine)
         };
 
         return new VideoViewModel(
@@ -1356,58 +1355,6 @@ public class VideoViewModelTests
             double timestep,
             CancellationToken cancellationToken) =>
             first.Clone();
-
-        public void Dispose()
-        {
-        }
-    }
-
-    private sealed class FakeEngine : IFrameEnhancer
-    {
-        private readonly bool _unavailable;
-        private readonly TimeSpan _delay;
-        private readonly string _id;
-
-        public FakeEngine(bool unavailable, TimeSpan? delay = null, string id = "fake")
-        {
-            _unavailable = unavailable;
-            _delay = delay ?? TimeSpan.Zero;
-            _id = id;
-        }
-
-        public FrameEnhancementRequest? LastRequest { get; private set; }
-
-        public int EnhanceCount { get; private set; }
-
-        public string Id => _id;
-
-        public string DisplayName => "Moteur de test";
-
-        public EnhancementEngineFamily Family => EnhancementEngineFamily.Classical;
-
-        public string Description => string.Empty;
-
-        public bool IsAvailable => !_unavailable;
-
-        public string? UnavailableReason => _unavailable ? "modèle absent" : null;
-
-        public int NativeScale => 1;
-
-        public RgbImage Enhance(
-            RgbImage source,
-            FrameEnhancementRequest request,
-            CancellationToken cancellationToken)
-        {
-            LastRequest = request;
-            EnhanceCount++;
-
-            if (_delay > TimeSpan.Zero)
-            {
-                Thread.Sleep(_delay);
-            }
-
-            return source.Clone();
-        }
 
         public void Dispose()
         {

@@ -4,6 +4,7 @@ using Lisere.Ai.Interpolation;
 using Lisere.Core.Enhancement;
 using Lisere.Core.Imaging;
 using Lisere.Video.Rendering;
+using Lisere.TestSupport;
 
 namespace Lisere.Video.Tests;
 
@@ -21,7 +22,7 @@ public class FrameRenderPipelineTests
     public async Task FramesAreWrittenInSourceOrder()
     {
         var sink = new RecordingSink();
-        var engine = new RecordingEngine();
+        var engine = new FakeEngine();
         var pool = new RgbImagePool(16 * FrameBytes);
         var pipeline = CreatePipeline(engine, pool, capacity: 2);
 
@@ -44,7 +45,7 @@ public class FrameRenderPipelineTests
     {
         var sink = new RecordingSink();
         var pool = new RgbImagePool(8 * FrameBytes);
-        var pipeline = CreatePipeline(new RecordingEngine(), pool, capacity: 1);
+        var pipeline = CreatePipeline(new FakeEngine(), pool, capacity: 1);
 
         var frames = await pipeline.RunAsync(
             new FakeSource(24),
@@ -61,7 +62,7 @@ public class FrameRenderPipelineTests
         var sink = new RecordingSink();
         var pool = new RgbImagePool(16 * FrameBytes);
         var pipeline = CreatePipeline(
-            new RecordingEngine(),
+            new FakeEngine(),
             pool,
             capacity: 2,
             usesRife: true,
@@ -84,7 +85,7 @@ public class FrameRenderPipelineTests
     public async Task AnEngineFailurePropagatesTheOriginalExceptionAndAborts()
     {
         var sink = new RecordingSink();
-        var engine = new RecordingEngine(throwOnFrame: 3);
+        var engine = new FakeEngine(throwOnFrame: 3);
         var pool = new RgbImagePool(16 * FrameBytes);
         var aborted = false;
         var pipeline = CreatePipeline(
@@ -108,7 +109,7 @@ public class FrameRenderPipelineTests
     {
         var sink = new RecordingSink(throwOnFrame: 4);
         var pool = new RgbImagePool(16 * FrameBytes);
-        var pipeline = CreatePipeline(new RecordingEngine(), pool, capacity: 2);
+        var pipeline = CreatePipeline(new FakeEngine(), pool, capacity: 2);
 
         var thrown = await Assert.ThrowsAsync<IOException>(() =>
             pipeline.RunAsync(new FakeSource(20), sink, CancellationToken.None)
@@ -123,7 +124,7 @@ public class FrameRenderPipelineTests
     {
         var sink = new RecordingSink();
         var pool = new RgbImagePool(16 * FrameBytes);
-        var pipeline = CreatePipeline(new RecordingEngine(), pool, capacity: 2);
+        var pipeline = CreatePipeline(new FakeEngine(), pool, capacity: 2);
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
         var stopwatch = Stopwatch.StartNew();
 
@@ -144,7 +145,7 @@ public class FrameRenderPipelineTests
     {
         var sink = new RecordingSink();
         var pool = new RgbImagePool(16 * FrameBytes);
-        var pipeline = CreatePipeline(new RecordingEngine(), pool, capacity: 2);
+        var pipeline = CreatePipeline(new FakeEngine(), pool, capacity: 2);
 
         await pipeline.RunAsync(
             new FakeSource(200),
@@ -166,7 +167,7 @@ public class FrameRenderPipelineTests
     {
         var sink = new RecordingSink();
         var pool = new RgbImagePool(16 * FrameBytes);
-        var pipeline = CreatePipeline(new RecordingEngine(), pool, capacity: 3);
+        var pipeline = CreatePipeline(new FakeEngine(), pool, capacity: 3);
 
         await pipeline.RunAsync(
             new FakeSource(30),
@@ -175,7 +176,7 @@ public class FrameRenderPipelineTests
 
         // Référence : la boucle séquentielle que le pipeline remplace.
         var reference = new List<byte>();
-        var engine = new RecordingEngine();
+        var engine = new FakeEngine();
         var request = new FrameEnhancementRequest(EnhancementParameters.Zero);
         var source = new FakeSource(30);
         var buffer = new byte[FrameBytes];
@@ -202,7 +203,7 @@ public class FrameRenderPipelineTests
         // 4 frames source, 8 écrites : totalFrames compte l'interpolation. Le
         // rendu ne couvre que la moitié du clip, à partir de son quart.
         var pipeline = CreatePipeline(
-            new RecordingEngine(),
+            new FakeEngine(),
             pool,
             capacity: 2,
             usesRife: true,
@@ -293,46 +294,6 @@ public class FrameRenderPipelineTests
             }
 
             FirstPixels.Add(image.Pixels[0]);
-        }
-    }
-
-    private sealed class RecordingEngine(int throwOnFrame = -1) : IFrameEnhancer
-    {
-        public List<byte> FirstPixels { get; } = [];
-
-        public Exception? Failure { get; private set; }
-
-        public string Id => "test.recording";
-
-        public string DisplayName => "Recording";
-
-        public EnhancementEngineFamily Family => EnhancementEngineFamily.Classical;
-
-        public string Description => string.Empty;
-
-        public bool IsAvailable => true;
-
-        public string? UnavailableReason => null;
-
-        public int NativeScale => 1;
-
-        public RgbImage Enhance(
-            RgbImage source,
-            FrameEnhancementRequest request,
-            CancellationToken cancellationToken)
-        {
-            if (FirstPixels.Count == throwOnFrame)
-            {
-                Failure = new InvalidOperationException("moteur en échec");
-                throw Failure;
-            }
-
-            FirstPixels.Add(source.Pixels[0]);
-            return source.Clone();
-        }
-
-        public void Dispose()
-        {
         }
     }
 

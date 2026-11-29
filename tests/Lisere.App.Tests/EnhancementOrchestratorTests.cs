@@ -4,6 +4,7 @@ using Lisere.Core.Grading;
 using Lisere.Core.Imaging;
 using Lisere.Models;
 using Lisere.Services;
+using Lisere.TestSupport;
 
 namespace Lisere.App.Tests;
 
@@ -84,7 +85,7 @@ public class EnhancementOrchestratorTests
     [Fact]
     public async Task NeuralEngineReceivesTheRequestedOutputSize()
     {
-        var engine = new ReportingEngine();
+        var engine = Reporting();
         var request = new EnhancementRequest(
             new RgbImage(40, 30),
             EnhancementMode.Manual,
@@ -196,7 +197,7 @@ public class EnhancementOrchestratorTests
     public async Task EngineTilesDriveTheDetailStage()
     {
         var reports = new List<EnhancementProgress>();
-        var engine = new ReportingEngine();
+        var engine = Reporting();
         var request = new EnhancementRequest(
             new RgbImage(32, 32),
             EnhancementMode.Manual,
@@ -238,7 +239,7 @@ public class EnhancementOrchestratorTests
     [Fact]
     public async Task TheRenderCarriesItsOwnCostMeasurement()
     {
-        var engine = new ReportingEngine();
+        var engine = Reporting();
         var request = new EnhancementRequest(
             new RgbImage(32, 32),
             EnhancementMode.Manual,
@@ -263,7 +264,7 @@ public class EnhancementOrchestratorTests
     [Fact]
     public async Task AClassicalEngineIsNeverRun()
     {
-        var engine = new ReportingEngine { Family = EnhancementEngineFamily.Classical };
+        var engine = Reporting(EnhancementEngineFamily.Classical);
         var request = new EnhancementRequest(
             new RgbImage(32, 32),
             EnhancementMode.Manual,
@@ -279,55 +280,16 @@ public class EnhancementOrchestratorTests
 
         Assert.Equal(0, engine.Calls);
     }
-
-    private sealed class ReportingEngine : IFrameEnhancer
-    {
-        public int Calls { get; private set; }
-
-        public FrameEnhancementRequest? LastRequest { get; private set; }
-
-        public EngineMeasurement? LastMeasurement { get; private set; }
-
-        public string Id => "test.reporting";
-
-        public string DisplayName => "Moteur de test";
-
-        public EnhancementEngineFamily Family { get; init; } =
-            EnhancementEngineFamily.NeuralSuperResolution;
-
-        public string Description => "Moteur de test.";
-
-        public bool IsAvailable => true;
-
-        public string? UnavailableReason => null;
-
-        public int NativeScale => 1;
-
-        public RgbImage Enhance(
-            RgbImage source,
-            FrameEnhancementRequest request,
-            CancellationToken cancellationToken)
+    private static FakeEngine Reporting(
+        EnhancementEngineFamily family = EnhancementEngineFamily.NeuralSuperResolution) =>
+        new(family: family, cloneResult: false)
         {
-            Calls++;
-            LastRequest = request;
-
-            foreach (var percent in new[] { 25.0, 50.0, 75.0 })
-            {
-                request.Progress?.Report(percent);
-            }
-
-            LastMeasurement = new EngineMeasurement(
+            Progress = [25, 50, 75],
+            Measurement = new EngineMeasurement(
                 new EngineCalibrationKey("test.reporting", "sha", "CPU", 256, "1.0"),
                 0.5,
-                TimeSpan.FromSeconds(2));
-
-            return source;
-        }
-
-        public void Dispose()
-        {
-        }
-    }
+                TimeSpan.FromSeconds(2)),
+        };
 
     private sealed class FakeFaceDetector : IFaceDetector
     {

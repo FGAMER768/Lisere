@@ -1,5 +1,6 @@
 using Lisere.Core.Imaging;
 using Lisere.Services;
+using Lisere.TestSupport;
 
 namespace Lisere.App.Tests;
 
@@ -71,7 +72,10 @@ public class RenderReassuranceTests
     public void TheConfirmationSaysWhetherTheDurationWasMeasuredHereOrSeeded()
     {
         var strings = new LocalizationService();
-        var engine = new StubEngine();
+        var engine = new FakeEngine(
+            secondsPerMegapixel: 64,
+            family: Lisere.Ai.Enhancement.EnhancementEngineFamily.NeuralSuperResolution,
+            cloneResult: false);
 
         var seeded = ImageRenderPlanFactory.Create(
             strings,
@@ -105,34 +109,5 @@ public class RenderReassuranceTests
         Assert.Contains(
             measured.Lines,
             line => line.Value.Contains("DirectML", StringComparison.Ordinal));
-    }
-
-    private sealed class StubEngine : Lisere.Ai.Enhancement.IFrameEnhancer
-    {
-        public string Id => "test.engine";
-
-        public string DisplayName => "Moteur de test";
-
-        public Lisere.Ai.Enhancement.EnhancementEngineFamily Family =>
-            Lisere.Ai.Enhancement.EnhancementEngineFamily.NeuralSuperResolution;
-
-        public string Description => "Moteur de test.";
-
-        public bool IsAvailable => true;
-
-        public string? UnavailableReason => null;
-
-        public int NativeScale => 1;
-
-        public double SecondsPerMegapixel => 64;
-
-        public Lisere.Core.Imaging.RgbImage Enhance(
-            Lisere.Core.Imaging.RgbImage source,
-            Lisere.Ai.Enhancement.FrameEnhancementRequest request,
-            CancellationToken cancellationToken) => source;
-
-        public void Dispose()
-        {
-        }
     }
 }

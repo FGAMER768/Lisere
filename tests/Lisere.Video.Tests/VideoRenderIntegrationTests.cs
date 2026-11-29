@@ -11,6 +11,7 @@ using Lisere.Video.Hardware;
 using Lisere.Video.Preview;
 using Lisere.Video.Probing;
 using Lisere.Video.Rendering;
+using Lisere.TestSupport;
 
 namespace Lisere.Video.Tests;
 
@@ -576,7 +577,7 @@ public class VideoRenderIntegrationTests : IDisposable
 
         var output = Path.Combine(_directory, "cancelled.mp4");
         var service = new VideoRenderService(_toolchain);
-        using var engine = new SlowEngine();
+        using var engine = new FakeEngine(delay: TimeSpan.FromMilliseconds(200), honorCancellation: true);
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
         var stopwatch = Stopwatch.StartNew();
 
@@ -752,38 +753,6 @@ public class VideoRenderIntegrationTests : IDisposable
             }
 
             return result;
-        }
-
-        public void Dispose()
-        {
-        }
-    }
-
-    /// <summary>Gives cancellation a window during which processes must be killed.</summary>
-    private sealed class SlowEngine : IFrameEnhancer
-    {
-        public string Id => "test.slow";
-
-        public string DisplayName => "Slow";
-
-        public EnhancementEngineFamily Family => EnhancementEngineFamily.Classical;
-
-        public string Description => string.Empty;
-
-        public bool IsAvailable => true;
-
-        public string? UnavailableReason => null;
-
-        public int NativeScale => 1;
-
-        public RgbImage Enhance(
-            RgbImage source,
-            FrameEnhancementRequest request,
-            CancellationToken cancellationToken)
-        {
-            Thread.Sleep(200);
-            cancellationToken.ThrowIfCancellationRequested();
-            return source.Clone();
         }
 
         public void Dispose()

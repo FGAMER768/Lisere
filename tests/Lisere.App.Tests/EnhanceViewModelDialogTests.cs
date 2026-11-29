@@ -5,6 +5,7 @@ using Lisere.Core.Imaging;
 using Lisere.Models;
 using Lisere.Services;
 using Lisere.ViewModels;
+using Lisere.TestSupport;
 
 namespace Lisere.App.Tests;
 
@@ -145,7 +146,10 @@ public class EnhanceViewModelDialogTests
             engines:
             [
                 new FrameLookEnhancer(new ClassicFrameEnhancer()),
-                new SlowEngine(secondsPerMegapixel: 64)
+                new FakeEngine(
+                secondsPerMegapixel: 64,
+                family: EnhancementEngineFamily.NeuralSuperResolution,
+                cloneResult: false)
             ]);
 
         // 0,09 Mpx : le pipeline classique, sélectionné par défaut, reste sous le
@@ -607,34 +611,6 @@ public class EnhanceViewModelDialogTests
             dialogs,
             new LocalizationService(),
             engines);
-
-    private sealed class SlowEngine(double secondsPerMegapixel) : IFrameEnhancer
-    {
-        public string Id => "test.slow";
-
-        public string DisplayName => "Nettoyage lent";
-
-        public EnhancementEngineFamily Family => EnhancementEngineFamily.NeuralSuperResolution;
-
-        public string Description => "Moteur de test.";
-
-        public bool IsAvailable => true;
-
-        public string? UnavailableReason => null;
-
-        public int NativeScale => 1;
-
-        public double SecondsPerMegapixel => secondsPerMegapixel;
-
-        public RgbImage Enhance(
-            RgbImage source,
-            FrameEnhancementRequest request,
-            CancellationToken cancellationToken) => source;
-
-        public void Dispose()
-        {
-        }
-    }
 
     private sealed class FakeDialogService : IDialogService
     {

@@ -26,4 +26,8 @@
     <None Update="TestData\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\FakeEngine.cs" Link="FakeEngine.cs" />
+  </ItemGroup>
+
 </Project>

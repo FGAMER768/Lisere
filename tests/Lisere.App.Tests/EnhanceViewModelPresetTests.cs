@@ -7,6 +7,7 @@ using Lisere.Core.Imaging;
 using Lisere.Models;
 using Lisere.Services;
 using Lisere.ViewModels;
+using Lisere.TestSupport;
 
 namespace Lisere.App.Tests;
 
@@ -21,7 +22,7 @@ public class EnhanceViewModelPresetTests
         var files = new FakeFileDialogService { PresetTarget = path };
         var viewModel = CreateViewModel(
             files,
-            engines: [new TestEngine("lisere.classic")]);
+            engines: [new FakeEngine(id: "lisere.classic")]);
 
         try
         {
@@ -115,8 +116,8 @@ public class EnhanceViewModelPresetTests
         var path = Path.Combine(
             Path.GetTempPath(),
             $"lisere-model-{Guid.NewGuid():N}.json");
-        var first = new TestEngine("lisere.first");
-        var chosen = new TestEngine("lisere.chosen");
+        var first = new FakeEngine(id: "lisere.first");
+        var chosen = new FakeEngine(id: "lisere.chosen");
         LiserePresetSerializer.Save(
             path,
             new LiserePreset(
@@ -155,7 +156,7 @@ public class EnhanceViewModelPresetTests
         var path = Path.Combine(
             Path.GetTempPath(),
             $"lisere-missing-model-{Guid.NewGuid():N}.json");
-        var current = new TestEngine("lisere.current");
+        var current = new FakeEngine(id: "lisere.current");
         LiserePresetSerializer.Save(
             path,
             new LiserePreset(
@@ -190,8 +191,8 @@ public class EnhanceViewModelPresetTests
     [Fact]
     public void ChoosingAnAnimeEngineReplacesTheChromaPresetWithAuto()
     {
-        var classic = new TestEngine("lisere.classic");
-        var anime = new TestEngine("realesrgan-anime-6b");
+        var classic = new FakeEngine(id: "lisere.classic");
+        var anime = new FakeEngine(id: "realesrgan-anime-6b");
         var viewModel = CreateViewModel(
             new FakeFileDialogService(),
             engines: [classic, anime]);
@@ -393,35 +394,6 @@ public class EnhanceViewModelPresetTests
             dialogs ?? new FakeDialogService(),
             localization ?? new LocalizationService(),
             engines);
-
-    private sealed class TestEngine : IFrameEnhancer
-    {
-        public TestEngine(string id) => Id = id;
-
-        public string Id { get; }
-
-        public string DisplayName => Id;
-
-        public EnhancementEngineFamily Family => EnhancementEngineFamily.Classical;
-
-        public string Description => string.Empty;
-
-        public bool IsAvailable => true;
-
-        public string? UnavailableReason => null;
-
-        public int NativeScale => 1;
-
-        public RgbImage Enhance(
-            RgbImage source,
-            FrameEnhancementRequest request,
-            CancellationToken cancellationToken) =>
-            source.Clone();
-
-        public void Dispose()
-        {
-        }
-    }
 
     private sealed class FakeDialogService : IDialogService
     {
