@@ -1,6 +1,7 @@
 using System.IO;
 using Lisere.Ai.Faces;
 using Lisere.Ai.Models;
+using Lisere.Ai.Onnx;
 using Lisere.Core.Imaging;
 
 namespace Lisere.Services;
@@ -46,7 +47,7 @@ public sealed class LazyFaceDetector : IFaceDetector, IDisposable
         {
             return new YuNetFaceDetector(path);
         }
-        catch (Exception)
+        catch (Exception exception) when (OnnxSessionFactory.IsModelUnusable(exception))
         {
             // Modèle illisible ou moteur indisponible : la détection reste
             // désactivée pour la session au lieu d'échouer à chaque rendu.

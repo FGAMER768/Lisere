@@ -166,21 +166,10 @@ public sealed class EnhancementOrchestrator : IEnhancementOrchestrator
             return null;
         }
 
-        try
-        {
-            var faces = _faceDetector.Detect(request.Source, cancellationToken);
-            return faces.Count == 0 ? null : faces;
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception)
-        {
-            // Un détecteur en panne ne doit pas empêcher le rendu : la texture
-            // revient simplement à toute la peau, comme avant la détection.
-            return null;
-        }
+        // Le détecteur absorbe lui-même ses pannes de modèle ; une exception
+        // qui arrive ici est un défaut et doit remonter au dialogue d'erreur.
+        var faces = _faceDetector.Detect(request.Source, cancellationToken);
+        return faces.Count == 0 ? null : faces;
     }
 
     private static EnhancementParameters ResolveParameters(EnhancementRequest request) =>

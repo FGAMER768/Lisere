@@ -27,6 +27,16 @@ public static class OnnxSessionFactory
     public static string RuntimeVersion { get; } =
         typeof(InferenceSession).Assembly.GetName().Version?.ToString(3) ?? "inconnue";
 
+    /// <summary>
+    /// Pannes attendues d'un modèle optionnel : fichier absent ou illisible,
+    /// moteur natif manquant, exécution refusée. Un défaut d'une autre nature
+    /// ne doit pas être confondu avec elles.
+    /// </summary>
+    public static bool IsModelUnusable(Exception exception) =>
+        exception is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or
+            BadImageFormatException or IOException or UnauthorizedAccessException or
+            InvalidOperationException or NotSupportedException or ArgumentException;
+
     public static OnnxSessionResult Create(
         string modelPath,
         OnnxExecutionProvider requested = OnnxExecutionProvider.Auto,
