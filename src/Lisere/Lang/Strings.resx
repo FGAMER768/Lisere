@@ -489,6 +489,9 @@
   <data name="warningRecoverDetails" xml:space="preserve">
     <value>La récupération des détails {0:0.#} dépasse la valeur conseillée (≤ {1:0}) : le bruit ou la compression peuvent devenir une fausse texture.</value>
   </data>
+  <data name="warningDetailIgnored" xml:space="preserve">
+    <value>La récupération de détail {0:0.#} est ignorée par ce moteur : il agrandit l'image et reconstruit le détail lui-même.</value>
+  </data>
   <data name="warningDehalo" xml:space="preserve">
     <value>La réduction du halo {0:0.#} dépasse la zone idéale (~0 à {1:0}) : les contours peuvent devenir mous.</value>
   </data>

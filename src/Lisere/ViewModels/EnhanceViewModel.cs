@@ -1107,7 +1107,7 @@ public sealed partial class EnhanceViewModel : ObservableObject, IDisposable
 
     private void UpdateWarnings()
     {
-        ApplyWarnings(ParameterValidator.Validate(CurrentParameters));
+        ApplyWarnings(ParameterValidator.Validate(CurrentParameters, IgnoresDetailRecovery));
     }
 
     private void ApplyWarnings(IReadOnlyList<ParameterWarning> warnings)

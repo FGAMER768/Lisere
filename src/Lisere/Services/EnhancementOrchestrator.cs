@@ -118,7 +118,7 @@ public sealed class EnhancementOrchestrator : IEnhancementOrchestrator
                 output,
                 parameters,
                 request.Mode,
-                ParameterValidator.Validate(parameters),
+                ParameterValidator.Validate(parameters, request.ActiveEngine?.NativeScale > 1),
                 measurement);
         }, cancellationToken);
     }

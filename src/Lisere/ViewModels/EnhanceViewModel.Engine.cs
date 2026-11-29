@@ -35,6 +35,10 @@ public sealed partial class EnhanceViewModel
     /// <summary>Le choix « Aucun » n'exécute ni modèle ni pipeline d'amélioration.</summary>
     public bool HasNoEngine => SelectedEngine?.IsPassthrough ?? false;
 
+    /// <summary>Un modèle qui agrandit ignore la récupération de détail.</summary>
+    public bool IgnoresDetailRecovery =>
+        SelectedEngine is { Family: EnhancementEngineFamily.NeuralSuperResolution, NativeScale: > 1 };
+
     public bool CanUseEnhancement =>
         !HasNoEngine && SelectedEngine is not { IsAvailable: false };
 
@@ -75,6 +79,8 @@ public sealed partial class EnhanceViewModel
 
     partial void OnSelectedEngineChanged(IFrameEnhancer? value)
     {
+        UpdateWarnings();
+
         if (value is { IsPassthrough: true })
         {
             // Désactiver les visages avant de forcer « Aucune » : le changement de

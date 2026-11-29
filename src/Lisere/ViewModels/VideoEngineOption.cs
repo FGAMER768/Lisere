@@ -30,6 +30,9 @@ public sealed class VideoEngineOption
 
     public bool IsNeural => Enhancer.Family == EnhancementEngineFamily.NeuralSuperResolution;
 
+    /// <summary>Un modèle qui agrandit ignore la récupération de détail.</summary>
+    public bool IgnoresDetailRecovery => IsNeural && Enhancer.NativeScale > 1;
+
     public override string ToString() => DisplayName;
 }
 

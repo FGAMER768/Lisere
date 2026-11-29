@@ -17,6 +17,9 @@ public static class WarningFormatter
                 EnhancementTuning.Validation.DehaloThreshold),
             ParameterWarningCode.HighSharpenWithHighDetail => strings["warningHighSharpen"],
             ParameterWarningCode.HeavyCompressionWithHeavyDetail => strings["warningHeavyCompression"],
+            ParameterWarningCode.DetailIgnoredByUpscalingEngine => strings.Format(
+                "warningDetailIgnored",
+                warning.PrimaryValue),
             _ => string.Empty
         };
 }

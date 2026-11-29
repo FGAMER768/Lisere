@@ -489,6 +489,9 @@
   <data name="warningRecoverDetails" xml:space="preserve">
     <value>Detail recovery {0:0.#} exceeds the recommended maximum (≤ {1:0}): noise or compression can turn into fake texture.</value>
   </data>
+  <data name="warningDetailIgnored" xml:space="preserve">
+    <value>Detail recovery {0:0.#} is ignored by this engine: it upscales the image and rebuilds detail itself.</value>
+  </data>
   <data name="warningDehalo" xml:space="preserve">
     <value>Halo reduction {0:0.#} is past the ideal zone (~0 to {1:0}): edges can turn soft.</value>
   </data>

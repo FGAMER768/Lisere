@@ -5,7 +5,8 @@ public enum ParameterWarningCode
     RecoverDetailsAboveGuidance,
     DehaloPastSweetSpot,
     HighSharpenWithHighDetail,
-    HeavyCompressionWithHeavyDetail
+    HeavyCompressionWithHeavyDetail,
+    DetailIgnoredByUpscalingEngine
 }
 
 public readonly record struct ParameterWarning(
@@ -15,10 +16,21 @@ public readonly record struct ParameterWarning(
 
 public static class ParameterValidator
 {
-    public static IReadOnlyList<ParameterWarning> Validate(EnhancementParameters parameters)
+    public static IReadOnlyList<ParameterWarning> Validate(
+        EnhancementParameters parameters,
+        bool detailIgnored = false)
     {
         var p = parameters.Clamp();
-        var warnings = new List<ParameterWarning>(4);
+        var warnings = new List<ParameterWarning>(5);
+
+        // Un moteur qui agrandit ignore la récupération de détail : le dire
+        // plutôt que laisser croire qu'elle s'applique.
+        if (detailIgnored && p.RecoverDetails > 0.0)
+        {
+            warnings.Add(new(
+                ParameterWarningCode.DetailIgnoredByUpscalingEngine,
+                p.RecoverDetails));
+        }
 
         if (p.RecoverDetails > EnhancementTuning.Validation.RecoverDetailsThreshold)
         {

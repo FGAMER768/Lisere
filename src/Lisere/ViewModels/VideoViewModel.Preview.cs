@@ -549,7 +549,7 @@ public sealed partial class VideoViewModel
             request,
             cancellationToken);
         HasPreview = true;
-        ApplyWarnings(ParameterValidator.Validate(CurrentParameters));
+        ApplyWarnings(ParameterValidator.Validate(CurrentParameters, SelectedEngine?.IgnoresDetailRecovery == true));
     }
 
     private FrameEnhancementRequest BuildFrameRequest()

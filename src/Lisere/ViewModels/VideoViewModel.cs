@@ -560,6 +560,7 @@ public sealed partial class VideoViewModel : ObservableObject, IDisposable
         }
 
         UpdateEngineNote();
+        UpdateWarnings();
         OnPropertyChanged(nameof(HasNoEngine));
         OnPropertyChanged(nameof(CanUseEnhancement));
         UpdatePendingStatus();
@@ -870,7 +871,8 @@ public sealed partial class VideoViewModel : ObservableObject, IDisposable
                 _video.HasAudio ? Strings["videoWithAudio"] : Strings["videoWithoutAudio"]);
     }
 
-    private void UpdateWarnings() => ApplyWarnings(ParameterValidator.Validate(CurrentParameters));
+    private void UpdateWarnings() => ApplyWarnings(
+        ParameterValidator.Validate(CurrentParameters, SelectedEngine?.IgnoresDetailRecovery == true));
 
     private void ApplyWarnings(IReadOnlyList<ParameterWarning> warnings)
     {

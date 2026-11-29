@@ -82,6 +82,23 @@ public class ParameterTests
             Codes(new EnhancementParameters(0, 0, 0, 90.1, 0, 0)));
     }
 
+    // Un moteur qui agrandit ignore la récupération de détail : elle doit être
+    // annoncée plutôt que silencieusement perdue.
+    [Fact]
+    public void DetailRecoveryIsWarnedWhenTheEngineUpscales()
+    {
+        var parameters = new EnhancementParameters(0, 0, 0, 85, 0, 0);
+
+        Assert.DoesNotContain(
+            ParameterWarningCode.DetailIgnoredByUpscalingEngine,
+            Codes(parameters));
+        Assert.Contains(
+            ParameterWarningCode.DetailIgnoredByUpscalingEngine,
+            ParameterValidator.Validate(parameters, detailIgnored: true)
+                .Select(warning => warning.Code));
+        Assert.Empty(ParameterValidator.Validate(EnhancementParameters.Zero, detailIgnored: true));
+    }
+
     [Fact]
     public void DehaloIsWarnedPastItsSweetSpot()
     {
