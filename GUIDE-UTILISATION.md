@@ -117,7 +117,7 @@ L'aperçu central est interactif :
 - **Glisser avec le bouton gauche** quand l'image est zoomée pour la déplacer.
 - Avec le séparateur au clavier : `←` / `→` déplacent de 1 %, `Page préc.` / `Page suiv.` de 10 %, `Début` / `Fin` vont aux extrémités.
 
-Le zoom est **synchronisé** : l'avant et l'après zooment ensemble. Le point sous le curseur reste autant que possible en place, ce qui évite de perdre le détail que l'on inspecte. En side by side, le zoom s'ancre au milieu de la scène — sur le trait qui sépare les deux moitiés — pour qu'elles gardent exactement le même cadrage.
+Le zoom est **synchronisé** : l'avant et l'après zooment ensemble. Le point sous le curseur reste autant que possible en place, ce qui évite de perdre le détail que l'on inspecte. En side by side, le zoom s'ancre au milieu de la scène (sur le trait qui sépare les deux moitiés) pour qu'elles gardent exactement le même cadrage.
 
 ---
 

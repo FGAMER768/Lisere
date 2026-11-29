@@ -22,7 +22,7 @@ des moteurs qui tournent en local et des exports prêts à garder.
 > exact : amélioration, redimensionnement, grain et étalonnage y passent. Pour les moteurs ONNX, DirectML retient l'adaptateur DirectX 12 qui
 > possède le plus de **VRAM dédiée**, et la note du moteur nomme le GPU réellement
 > utilisé ; `LISERE_DML_ADAPTER` et `LISERE_CLASSIC_GPU` permettent de le forcer.
-> La vidéo encode et décode en matériel — NVENC d'abord, Quick Sync ensuite — après
+> La vidéo encode et décode en matériel : NVENC d'abord, Quick Sync ensuite, après
 > une sonde qui réalise un vrai encodage et un vrai décodage.
 >
 > La revalidation complète sur la RTX 4070 de référence reste ouverte.
@@ -483,7 +483,7 @@ scripts/           ffmpeg, publication, installateur, signature
 <details>
 <summary>🧪 Tests et publication</summary>
 
-La suite compte **562 tests** (140 Core, 46 Ai, 98 Video, 278 App) avec 0 avertissement
+La suite compte **576 tests** (140 Core, 58 Ai, 98 Video, 280 App) avec 0 avertissement
 de build. Les tests vidéo d'intégration génèrent un clip avec FFmpeg et vérifient le
 rendu, l'audio, le désentrelacement, la taille, l'annulation et l'extraction d'aperçu ;
 ils sont ignorés si FFmpeg est introuvable. Les presets sont couverts sur des JSON

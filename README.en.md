@@ -22,8 +22,8 @@ engines that run locally, and exports ready to keep.
 > enhancement, resizing, grain and grading all run there. For ONNX
 > engines, DirectML picks the DirectX 12 adapter with the most **dedicated VRAM**, and
 > the engine note names the GPU actually used; `LISERE_DML_ADAPTER` and
-> `LISERE_CLASSIC_GPU` can force it. Video encodes and decodes on hardware — NVENC
-> first, Quick Sync next — after a probe that runs a real encode and a real decode.
+> `LISERE_CLASSIC_GPU` can force it. Video encodes and decodes on hardware: NVENC
+> first, Quick Sync next, after a probe that runs a real encode and a real decode.
 >
 > Full revalidation on the reference RTX 4070 is still open.
 
@@ -473,7 +473,7 @@ scripts/           ffmpeg, publishing, installer, signing
 <details>
 <summary>🧪 Tests and publishing</summary>
 
-The suite has **562 tests** (140 Core, 46 Ai, 98 Video, 278 App) with 0 build warnings.
+The suite has **576 tests** (140 Core, 58 Ai, 98 Video, 280 App) with 0 build warnings.
 Video integration tests generate a clip with FFmpeg and check rendering, audio,
 deinterlacing, exact size, cancellation and preview extraction; they are skipped when
 FFmpeg is missing. Presets are covered with synthetic JSON and, when

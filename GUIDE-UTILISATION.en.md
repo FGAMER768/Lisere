@@ -117,7 +117,7 @@ The central preview is interactive:
 - **Drag with the left button** when the image is zoomed to move it.
 - With the divider focused: `Left` / `Right` move by 1%, `Page Up` / `Page Down` by 10%, `Home` / `End` go to the ends.
 
-Zoom is **synchronised**: before and after zoom together. The point under the cursor stays in place as much as possible, which avoids losing the detail being inspected. In side by side, zoom is anchored on the centre of the stage — the line splitting both halves — so they keep exactly the same framing.
+Zoom is **synchronised**: before and after zoom together. The point under the cursor stays in place as much as possible, which avoids losing the detail being inspected. In side by side, zoom is anchored on the centre of the stage (the line splitting both halves) so they keep exactly the same framing.
 
 ---
 

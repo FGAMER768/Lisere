@@ -51,7 +51,7 @@ rééchantillonnée vers l'échelle de sortie demandée (1×, 2× ou 4×).
 - **Taille** : 4,6 Mo environ.
 
 Liseré découpe l'image en fenêtres de 256 px avec 8 px de contexte, exécute
-chaque tuile à sa taille réelle — aucun remplissage — et ne recompose que le
+chaque tuile à sa taille réelle (aucun remplissage) et ne recompose que le
 cœur de la prédiction. Le réseau reconstruit donc la couleur avec la netteté,
 alors que SRCNN ne traite que la luminance et laisse la chroma au bicubique.
 L'image ×4 native est ensuite ramenée à la résolution de sortie demandée
@@ -156,7 +156,7 @@ apparaît dans la liste des moteurs, après les modèles livrés :
   Nomos-v2 avec le pipeline realesrgan-otf.
 - **Entrée** : `input`, tenseur `1×3×H×W`, RVB planaire dans `[0,1]`, `H` et `W`
   libres.
-- **Sortie** : `output`, tenseur `1×3×H×W` — la taille ne change pas, d'où
+- **Sortie** : `output`, tenseur `1×3×H×W` : la taille ne change pas, d'où
   l'usage « nettoyage » plutôt qu'« agrandissement ».
 - **SHA-256** : `fa7a85412634b30e078299aafc9a9d4074358f1a5abcd8f17a8355715a258c51`
 - **Taille** : 29,9 Mo environ.
@@ -175,7 +175,7 @@ fasse avancer sa barre tuile par tuile.
 
 Seul autre débruteur 1× disponible en ONNX à entrée libre, SCUNet
 (`scunet_color_real_psnr`, MIT, 73 Mo) a été mesuré sur la même machine et la
-même photo : 37 s/Mpx avec des tuiles de 264 px, 24 s/Mpx avec 448 px — soit
+même photo : 37 s/Mpx avec des tuiles de 264 px, 24 s/Mpx avec 448 px, soit
 **44 s au lieu de 52 s** de bout en bout (≈15 %), pour un fichier 2,4 fois plus
 lourd, une peau nettement plus lissée et des sourcils aplatis. Le gain est trop
 faible pour le coût visuel : RealPLKSR est conservé.

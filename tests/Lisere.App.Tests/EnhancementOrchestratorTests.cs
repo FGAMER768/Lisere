@@ -280,6 +280,43 @@ public class EnhancementOrchestratorTests
 
         Assert.Equal(0, engine.Calls);
     }
+    [Fact]
+    public async Task AFaceDetectorThatFindsNobodyStillRenders()
+    {
+        var detector = new FakeFaceDetector();
+
+        var result = await new EnhancementOrchestrator(detector).EnhanceAsync(
+            FaceRequest(),
+            CancellationToken.None);
+
+        Assert.Equal(32, result.Image.Width);
+        Assert.Equal(1, detector.Calls);
+    }
+
+    [Fact]
+    public async Task AnUnexpectedDetectorDefectSurfacesInsteadOfBeingSwallowed()
+    {
+        var expected = new NullReferenceException("défaut du détecteur");
+
+        var thrown = await Assert.ThrowsAsync<NullReferenceException>(() =>
+            new EnhancementOrchestrator(new ThrowingFaceDetector(expected)).EnhanceAsync(
+                FaceRequest(),
+                CancellationToken.None));
+
+        Assert.Same(expected, thrown);
+    }
+
+    private static EnhancementRequest FaceRequest() =>
+        new EnhancementRequest(
+            new RgbImage(32, 32),
+            EnhancementMode.Manual,
+            new EnhancementParameters(0, 0, 0, 20, 0, 0),
+            0,
+            0) with
+        {
+            RefineFaces = true
+        };
+
     private static FakeEngine Reporting(
         EnhancementEngineFamily family = EnhancementEngineFamily.NeuralSuperResolution) =>
         new(family: family, cloneResult: false)
@@ -291,12 +328,8 @@ public class EnhancementOrchestratorTests
                 TimeSpan.FromSeconds(2)),
         };
 
-    private sealed class FakeFaceDetector : IFaceDetector
+    private sealed class FakeFaceDetector(FaceBox? face = null) : IFaceDetector
     {
-        private readonly FaceBox _face;
-
-        public FakeFaceDetector(FaceBox face) => _face = face;
-
         public int Calls { get; private set; }
 
         public IReadOnlyList<FaceBox> Detect(
@@ -304,7 +337,14 @@ public class EnhancementOrchestratorTests
             CancellationToken cancellationToken = default)
         {
             Calls++;
-            return [_face];
+            return face is { } found ? [found] : [];
         }
+    }
+
+    private sealed class ThrowingFaceDetector(Exception failure) : IFaceDetector
+    {
+        public IReadOnlyList<FaceBox> Detect(
+            RgbImage image,
+            CancellationToken cancellationToken = default) => throw failure;
     }
 }
