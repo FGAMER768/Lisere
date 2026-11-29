@@ -124,6 +124,35 @@ public class OnnxRgbSuperResolutionTests
         Assert.InRange(difference, 0.5, 25.0);
     }
 
+    // Une accentuation passée avant le modèle est amplifiée par son échelle :
+    // elle doit s'appliquer après le rendu, sur l'image finale.
+    [Fact]
+    public void SharpeningRunsAfterTheModelNotBefore()
+    {
+        using var enhancer = CreateEnhancer();
+        var source = CreateColourCheckerboard(24, 16);
+
+        var plain = enhancer.Enhance(
+            source,
+            new FrameEnhancementRequest(EnhancementParameters.Zero, OutputScale: 4),
+            CancellationToken.None);
+        var expected = ImageFilters.UnsharpMask(
+            plain,
+            2.0f,
+            130,
+            EnhancementTuning.Pipeline.SharpenThreshold,
+            EnhancementTuning.Pipeline.SharpenOvershoot);
+
+        var sharpened = enhancer.Enhance(
+            source,
+            new FrameEnhancementRequest(
+                new EnhancementParameters(0, 0, 100, 0, 0, 0),
+                OutputScale: 4),
+            CancellationToken.None);
+
+        Assert.Equal(expected.Pixels, sharpened.Pixels);
+    }
+
     [Fact]
     public void AnUnverifiedColourModelRefusesToRun()
     {
