@@ -128,6 +128,9 @@ sautées au lieu de ralentir le clip, et l'avant comme l'après restent sur la m
 - Preset complet importable et exportable (curseurs, colorimétrie, moteur, visages).
 - Moteur neuronal **Anime ×4** dédié au dessin, à l'animation et à l'art digital,
   en plus du pipeline classique et du moteur général.
+- Avec un moteur neuronal, la **Netteté** s'applique après le modèle, sur l'image
+  rendue, et la **Récupération des détails** est réservée aux modèles ×1 : un moteur
+  qui agrandit l'ignore et l'interface le signale.
 - Estimation automatique, avertissements hors plage, estimation de durée avant un
   rendu long, annulation et export JPEG de qualité 92.
 

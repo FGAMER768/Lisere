@@ -136,6 +136,10 @@ bas jusqu'au multiple, puis ne recopie que le cœur. DirectML accepte alors les 
 reste le plus rapide (33,8 s contre 40,5 s au CPU pour 272 px) : la session reste en `Auto`,
 donc sur le GPU quand il y en a un.
 
+Comme tous les modèles qui agrandissent, il ignore la **Récupération des détails**, calibrée en
+pixels source : l'interface affiche alors un avertissement. La **Netteté**, elle, s'applique après
+l'inférence, sur l'image rendue à la taille de sortie.
+
 ### Pourquoi pas le « Digital Art » d'Upscayl ?
 
 Le modèle `digital-art-4x` d'Upscayl a été mesuré sur le même protocole : sa

@@ -251,7 +251,7 @@ Sliders and numeric fields are synchronised. The value `0` disables the effect i
 | **Compression repair** | Attenuates blocks and ringing in JPEG images or compressed videos. | Effective on heavily compressed sources; too high a value smooths texture. |
 | **Noise reduction** | Removes grain and digital noise. | Increase on a dark or noisy scan; too high makes faces waxy. |
 | **Sharpness** | Strengthens edges and micro-contrast. | Stay moderate: too much sharpness creates halos and a crunchy look. |
-| **Detail recovery** | Restores fine details and textures. | Very useful on a soft source; an excessive value invents false texture. |
+| **Detail recovery** | Restores fine details and textures. | Very useful on a soft source; an excessive value invents false texture. Ignored by an engine that upscales, with a warning. |
 | **Halo reduction** | Attenuates halos around contrasted edges. | Around the recommended range; too high makes edges soft. |
 | **Edge smoothing** | Softens stair-stepping and irregular edges. The range allows a negative value to compensate for slight blur. | `0` disables it. Use after strong enlargement or on an interlaced source. |
 
@@ -328,7 +328,7 @@ The **Engine** menu offers the installed engines:
 
 The note below the menu indicates whether the engine is ready, which GPU it actually uses, or why it is unavailable. If a neural engine is unavailable, choose **Classic**: the rest of the application keeps working.
 
-The same choice is offered on the **Image** page, with **Lisere Classic** as the default. A neural engine replaces the whole pipeline for the frame, at its original size, and disables **Enhance faces**: that texture belongs to the classical pipeline.
+The same choice is offered on the **Image** page, with **Lisere Classic** as the default. A neural engine replaces the whole pipeline for the frame, at its original size, and disables **Enhance faces**: that texture belongs to the classical pipeline. **Sharpness** then applies after the model, on the rendered image. **Detail recovery** only applies to engines that do not upscale: with a ×2 or ×4 model it is ignored, and a warning says so.
 
 The estimate announced before a long render and the progress bar both follow the chosen engine: a neural model costs tens of seconds per megapixel, and the bar moves tile by tile instead of jumping at the end.
 

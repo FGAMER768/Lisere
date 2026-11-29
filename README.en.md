@@ -125,6 +125,9 @@ of slowing the clip down, and before and after always show the same frame.
 - Five reproduced After Effects grades: **Ultron CC**, **Matrix CC**, **Infinity CC**,
   **Nebulus CC** and **Splendida CC**, plus a manual mode.
 - Importable and exportable complete preset (sliders, colour, engine, faces).
+- With a neural engine, **Sharpness** applies after the model, on the rendered
+  image, and **Detail recovery** is reserved for ×1 models: an engine that upscales
+  ignores it, and the interface says so.
 - **Anime ×4** neural engine dedicated to drawing, animation and digital art,
   alongside the classical pipeline and the general engine.
 - Automatic estimation, out-of-range warnings, duration estimate before a long render,

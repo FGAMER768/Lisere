@@ -251,7 +251,7 @@ Les curseurs et les champs numériques sont synchronisés. La valeur `0` désact
 | **Correction de compression** | Atténue les blocs et le ringing des images JPEG ou des vidéos compressées. | Efficace sur les sources très compressées ; une valeur trop forte lisse la texture. |
 | **Réduction du bruit** | Retire le grain et le bruit numérique. | À augmenter sur une photo sombre ou un scan bruité ; trop haut, les visages deviennent cireux. |
 | **Netteté** | Renforce les contours et les micro-contrastes. | Restez modéré : trop de netteté crée des halos et un aspect « croustillant ». |
-| **Récupération des détails** | Restaure les fins détails et les textures. | Très utile sur une source molle ; une valeur excessive invente de la fausse texture. |
+| **Récupération des détails** | Restaure les fins détails et les textures. | Très utile sur une source molle ; une valeur excessive invente de la fausse texture. Ignorée par un moteur qui agrandit, avec un avertissement. |
 | **Réduction du halo** | Atténue les halos autour des contours contrastés. | Autour de la plage conseillée ; trop haut, les contours deviennent mous. |
 | **Lissage des contours** | Adoucit les escaliers et les contours irréguliers. La plage autorise une valeur négative pour compenser un léger flou. | `0` désactive. À utiliser après un fort agrandissement ou sur une source entrelacée. |
 
@@ -328,7 +328,7 @@ Le menu **Moteur** propose les moteurs installés :
 
 La note sous le menu indique si le moteur est prêt, quel GPU il utilise réellement, ou pourquoi il est indisponible. Si un moteur neuronal est indisponible, choisissez **Classic** : le reste de l'application continue de fonctionner.
 
-Le même choix est proposé sur la page **Image**, avec **Lisere Classic** par défaut. Un moteur neuronal y remplace le pipeline complet pour toute l'image, à sa taille d'origine, et désactive l'option **Renforcer les visages** : cette texture fait partie du pipeline classique.
+Le même choix est proposé sur la page **Image**, avec **Lisere Classic** par défaut. Un moteur neuronal y remplace le pipeline complet pour toute l'image, à sa taille d'origine, et désactive l'option **Renforcer les visages** : cette texture fait partie du pipeline classique. La **Netteté** s'applique alors après le modèle, sur l'image rendue. La **Récupération des détails** ne s'applique qu'aux moteurs qui n'agrandissent pas : avec un modèle ×2 ou ×4, elle est ignorée et un avertissement le dit.
 
 L'estimation annoncée avant un long rendu et la barre de progression suivent le moteur choisi : un modèle neuronal se compte en dizaines de secondes par mégapixel, et la barre avance par tuiles au lieu de sauter à la fin.
 
