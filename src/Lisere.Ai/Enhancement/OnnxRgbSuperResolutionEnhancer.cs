@@ -138,7 +138,10 @@ public sealed class OnnxRgbSuperResolutionEnhancer : IFrameEnhancer
                 EnhancementTuning.Pipeline.SharpenOvershoot);
         }
 
-        if (details > 0)
+        // Les rayons et l'acutance de référence du détail sont en pixels source :
+        // à ×2/×4 sur l'image rendue, il l'accentue bien au-delà de la référence
+        // (13,6 d'acutance mesurée contre 1,86). Il ne tourne donc qu'à ×1.
+        if (details > 0 && NativeScale == 1)
         {
             output = EnhancementPipeline.Enhance(
                 output,

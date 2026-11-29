@@ -153,10 +153,10 @@ public class OnnxRgbSuperResolutionTests
         Assert.Equal(expected.Pixels, sharpened.Pixels);
     }
 
-    // Le détail multi-échelles appliqué avant le modèle est amplifié par son
-    // échelle : il brûle des taches. Il doit tourner sur l'image rendue.
+    // Le détail multi-échelles est calibré en pixels source : avant un modèle
+    // ×4 il brûle des taches, après il sur-accentue. Il est ignoré.
     [Fact]
-    public void DetailRecoveryRunsAfterTheModelNotBefore()
+    public void DetailRecoveryIsIgnoredByAnUpscalingModel()
     {
         using var enhancer = CreateEnhancer();
         var source = CreateColourCheckerboard(24, 16);
@@ -165,9 +165,6 @@ public class OnnxRgbSuperResolutionTests
             source,
             new FrameEnhancementRequest(EnhancementParameters.Zero, OutputScale: 4),
             CancellationToken.None);
-        var expected = EnhancementPipeline.Enhance(
-            plain,
-            new EnhancementParameters(0, 0, 0, 85, 0, 0));
 
         var detailed = enhancer.Enhance(
             source,
@@ -176,7 +173,7 @@ public class OnnxRgbSuperResolutionTests
                 OutputScale: 4),
             CancellationToken.None);
 
-        Assert.Equal(expected.Pixels, detailed.Pixels);
+        Assert.Equal(plain.Pixels, detailed.Pixels);
     }
 
     [Fact]
