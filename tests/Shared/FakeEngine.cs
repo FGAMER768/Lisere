@@ -10,8 +10,6 @@ namespace Lisere.TestSupport;
 public sealed class FakeEngine(
     string id = "test.engine",
     EnhancementEngineFamily family = EnhancementEngineFamily.Classical,
-    string displayName = "Moteur de test",
-    string description = "Moteur de test.",
     bool available = true,
     double secondsPerMegapixel = 0,
     TimeSpan? delay = null,
@@ -21,11 +19,11 @@ public sealed class FakeEngine(
 {
     public string Id => id;
 
-    public string DisplayName => displayName;
+    public string DisplayName => "Moteur de test";
 
     public EnhancementEngineFamily Family => family;
 
-    public string Description => description;
+    public string Description => "Moteur de test.";
 
     public bool IsAvailable => available;
 
