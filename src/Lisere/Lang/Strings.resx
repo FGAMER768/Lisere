@@ -45,12 +45,6 @@
   <data name="imageNone" xml:space="preserve">
     <value>Aucune image</value>
   </data>
-  <data name="errorBarTitle" xml:space="preserve">
-    <value>Erreur</value>
-  </data>
-  <data name="languageLabel" xml:space="preserve">
-    <value>Langue</value>
-  </data>
   <data name="languageSwitchHelp" xml:space="preserve">
     <value>Changer la langue de l'interface</value>
   </data>
@@ -77,12 +71,6 @@
   </data>
   <data name="paramAddNoise" xml:space="preserve">
     <value>Ajouter du bruit</value>
-  </data>
-  <data name="spinIncrease" xml:space="preserve">
-    <value>Augmenter</value>
-  </data>
-  <data name="spinDecrease" xml:space="preserve">
-    <value>Diminuer</value>
   </data>
   <data name="presetChroma" xml:space="preserve">
     <value>Chroma</value>
@@ -290,9 +278,6 @@
   <data name="previewModeSideBySide" xml:space="preserve">
     <value>Côte à côte</value>
   </data>
-  <data name="previewModeHelp" xml:space="preserve">
-    <value>Choisir le mode d'aperçu</value>
-  </data>
   <data name="previewModeSplitTip" xml:space="preserve">
     <value>Vue partagée : comparer avec le séparateur.</value>
   </data>
@@ -328,12 +313,6 @@
   </data>
   <data name="videoTransportHelp" xml:space="preserve">
     <value>Espace lit ou met en pause, Ctrl et les flèches changent d'image, Début et Fin vont aux extrémités du clip.</value>
-  </data>
-  <data name="beforeAfterBefore" xml:space="preserve">
-    <value>Avant</value>
-  </data>
-  <data name="beforeAfterAfter" xml:space="preserve">
-    <value>Après</value>
   </data>
   <data name="beforeAfterBeforePreview" xml:space="preserve">
     <value>Aperçu avant</value>
@@ -585,9 +564,6 @@
   <data name="videoOutputSource" xml:space="preserve">
     <value>Source (échelle 1×)</value>
   </data>
-  <data name="videoActionImportPreset" xml:space="preserve">
-    <value>Importer un preset...</value>
-  </data>
   <data name="videoPresetFileNote" xml:space="preserve">
     <value>Un seul fichier JSON réunit l'amélioration, la colorimétrie et le moteur. Les presets vidéo existants restent acceptés.</value>
   </data>
@@ -749,9 +725,6 @@
   </data>
   <data name="videoStatusPreviewReady" xml:space="preserve">
     <value>Aperçu à jour.</value>
-  </data>
-  <data name="videoStatusRendering" xml:space="preserve">
-    <value>Rendu en cours...</value>
   </data>
   <data name="videoStatusRendered" xml:space="preserve">
     <value>Vidéo exportée : {0}.</value>

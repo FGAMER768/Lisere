@@ -45,12 +45,6 @@
   <data name="imageNone" xml:space="preserve">
     <value>No image</value>
   </data>
-  <data name="errorBarTitle" xml:space="preserve">
-    <value>Error</value>
-  </data>
-  <data name="languageLabel" xml:space="preserve">
-    <value>Language</value>
-  </data>
   <data name="languageSwitchHelp" xml:space="preserve">
     <value>Change the interface language</value>
   </data>
@@ -77,12 +71,6 @@
   </data>
   <data name="paramAddNoise" xml:space="preserve">
     <value>Add noise</value>
-  </data>
-  <data name="spinIncrease" xml:space="preserve">
-    <value>Increase</value>
-  </data>
-  <data name="spinDecrease" xml:space="preserve">
-    <value>Decrease</value>
   </data>
   <data name="presetChroma" xml:space="preserve">
     <value>Chroma</value>
@@ -290,9 +278,6 @@
   <data name="previewModeSideBySide" xml:space="preserve">
     <value>Side by side</value>
   </data>
-  <data name="previewModeHelp" xml:space="preserve">
-    <value>Choose the preview mode</value>
-  </data>
   <data name="previewModeSplitTip" xml:space="preserve">
     <value>Split view: compare with the divider.</value>
   </data>
@@ -328,12 +313,6 @@
   </data>
   <data name="videoTransportHelp" xml:space="preserve">
     <value>Space plays or pauses, Ctrl with the arrows changes frame, Home and End jump to the ends of the clip.</value>
-  </data>
-  <data name="beforeAfterBefore" xml:space="preserve">
-    <value>Before</value>
-  </data>
-  <data name="beforeAfterAfter" xml:space="preserve">
-    <value>After</value>
   </data>
   <data name="beforeAfterBeforePreview" xml:space="preserve">
     <value>Before preview</value>
@@ -585,9 +564,6 @@
   <data name="videoOutputSource" xml:space="preserve">
     <value>Source (1× scale)</value>
   </data>
-  <data name="videoActionImportPreset" xml:space="preserve">
-    <value>Import a preset...</value>
-  </data>
   <data name="videoPresetFileNote" xml:space="preserve">
     <value>A single JSON file holds the enhancement, colour grading and engine. Existing video presets are still accepted.</value>
   </data>
@@ -749,9 +725,6 @@
   </data>
   <data name="videoStatusPreviewReady" xml:space="preserve">
     <value>Preview up to date.</value>
-  </data>
-  <data name="videoStatusRendering" xml:space="preserve">
-    <value>Rendering...</value>
   </data>
   <data name="videoStatusRendered" xml:space="preserve">
     <value>Video exported: {0}.</value>

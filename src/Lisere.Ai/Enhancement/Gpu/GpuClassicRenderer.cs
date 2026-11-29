@@ -645,7 +645,7 @@ internal sealed class GpuClassicRenderer : IDisposable
             return source;
         }
 
-        var boxRadius = GaussianBlurRadius(radius, 3);
+        var boxRadius = GpuMath.GaussianBlurRadius(radius, 3);
         BlurHorizontal(source, first, boxRadius);
         cancellationToken.ThrowIfCancellationRequested();
         BlurHorizontal(first, second, boxRadius);
@@ -669,7 +669,7 @@ internal sealed class GpuClassicRenderer : IDisposable
             return source;
         }
 
-        var boxRadius = GaussianBlurRadius(radius, 3);
+        var boxRadius = GpuMath.GaussianBlurRadius(radius, 3);
         BlurHorizontalGray(source, first, boxRadius);
         cancellationToken.ThrowIfCancellationRequested();
         BlurHorizontalGray(first, second, boxRadius);
@@ -865,17 +865,6 @@ internal sealed class GpuClassicRenderer : IDisposable
         var image = pool?.Rent(width, height) ?? new RgbImage(width, height);
         RgbaPacking.Unpack(packed, image.Pixels, width, height, cancellationToken);
         return image;
-    }
-
-    private static float GaussianBlurRadius(float radius, int passes)
-    {
-        var sigma2 = radius * radius / passes;
-        var length = (float)Math.Sqrt((12.0 * sigma2) + 1.0);
-        var integerPart = (float)Math.Floor((length - 1.0) / 2.0);
-        var fraction = ((2.0f * integerPart) + 1.0f) *
-            ((integerPart * (integerPart + 1.0f)) - (3.0f * sigma2));
-        fraction /= 6.0f * (sigma2 - ((integerPart + 1.0f) * (integerPart + 1.0f)));
-        return integerPart + fraction;
     }
 
     private void DisposeTarget()

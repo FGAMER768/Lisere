@@ -91,8 +91,6 @@ public class LocalizationTests
     }
 
     [Theory]
-    [InlineData("beforeAfterBefore", "Avant", "Before")]
-    [InlineData("beforeAfterAfter", "Après", "After")]
     [InlineData("beforeAfterZoomIn", "Zoom avant", "Zoom in")]
     [InlineData("beforeAfterComparisonPosition", "Position de comparaison", "Comparison position")]
     [InlineData("stalePreviewNotice", "Aperçu obsolète : relancez l'amélioration.", "Outdated preview: run the enhancement again.")]

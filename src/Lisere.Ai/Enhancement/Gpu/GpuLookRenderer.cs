@@ -673,8 +673,8 @@ internal sealed class GpuLookRenderer : IDisposable
     private ReadWriteBuffer<uint> BlurRgb(float radius)
     {
         EnsureScratch();
-        var box = GaussianBlurRadius(radius, 3);
-        var (boxRadius, weight, fraction) = BoxWeights(box);
+        var box = GpuMath.GaussianBlurRadius(radius, 3);
+        var (boxRadius, weight, fraction) = GpuMath.BoxBlurWeights(box);
 
         Horizontal(_current!, _plane0!, 3, boxRadius, weight, fraction);
         Horizontal(_plane0!, _plane1!, 3, boxRadius, weight, fraction);
@@ -690,8 +690,8 @@ internal sealed class GpuLookRenderer : IDisposable
     private void BlurPlane(float radius)
     {
         EnsureScratch();
-        var box = GaussianBlurRadius(radius, 3);
-        var (boxRadius, weight, fraction) = BoxWeights(box);
+        var box = GpuMath.GaussianBlurRadius(radius, 3);
+        var (boxRadius, weight, fraction) = GpuMath.BoxBlurWeights(box);
 
         Horizontal(_plane0!, _plane1!, 1, boxRadius, weight, fraction);
         Horizontal(_plane1!, _plane0!, 1, boxRadius, weight, fraction);
@@ -745,25 +745,6 @@ internal sealed class GpuLookRenderer : IDisposable
         ref ReadWriteBuffer<float>? first,
         ref ReadWriteBuffer<float>? second) =>
         (first, second) = (second, first);
-
-    private static (int Radius, uint Weight, uint Fraction) BoxWeights(float floatRadius)
-    {
-        var radius = (int)floatRadius;
-        var weight = (uint)(16777216.0 / ((floatRadius * 2.0) + 1.0));
-        var fraction = ((1u << 24) - ((uint)((radius * 2) + 1) * weight)) / 2u;
-        return (radius, weight, fraction);
-    }
-
-    private static float GaussianBlurRadius(float radius, int passes)
-    {
-        var sigma2 = radius * radius / passes;
-        var length = (float)Math.Sqrt((12.0 * sigma2) + 1.0);
-        var integerPart = (float)Math.Floor((length - 1.0) / 2.0);
-        var fraction = ((2.0f * integerPart) + 1.0f) *
-            ((integerPart * (integerPart + 1.0f)) - (3.0f * sigma2));
-        fraction /= 6.0f * (sigma2 - ((integerPart + 1.0f) * (integerPart + 1.0f)));
-        return integerPart + fraction;
-    }
 
     private static int[] TableFromList(IReadOnlyList<byte> source)
     {

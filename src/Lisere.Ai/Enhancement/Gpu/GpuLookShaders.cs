@@ -11,54 +11,6 @@ namespace Lisere.Ai.Enhancement.Gpu;
 // dépasse pas l'arrondi 8 bits sur les passes sans flou, et reste borné à
 // quelques niveaux sur les passes spatiales.
 
-internal static class LookMath
-{
-    public static int Channel(uint pixel, int channel) =>
-        (int)((pixel >> (channel * 8)) & 0xFFu);
-
-    public static uint Pixel(int red, int green, int blue) =>
-        (uint)(red & 0xFF) |
-        ((uint)(green & 0xFF) << 8) |
-        ((uint)(blue & 0xFF) << 16) |
-        0xFF000000u;
-
-    /// <summary>Équivalent de <c>(byte)Math.Round(Math.Clamp(value, 0, 255))</c>.</summary>
-    public static int RoundClip8(float value)
-    {
-        if (value <= 0.0f)
-        {
-            return 0;
-        }
-
-        if (value >= 255.0f)
-        {
-            return 255;
-        }
-
-        var truncated = (int)value;
-        var fraction = value - truncated;
-
-        if (fraction > 0.5f)
-        {
-            return truncated + 1;
-        }
-
-        if (fraction < 0.5f)
-        {
-            return truncated;
-        }
-
-        return (truncated & 1) == 0 ? truncated : truncated + 1;
-    }
-
-    public static float Clamp(float value, float minimum, float maximum) =>
-        value < minimum ? minimum : value > maximum ? maximum : value;
-
-    /// <summary>Conversion 8 bits de <c>PixelMath.Clip8</c> : troncature, pas arrondi.</summary>
-    public static int Clip8(int value) =>
-        value <= 0 ? 0 : value >= 255 ? 255 : value;
-}
-
 [ThreadGroupSize(DefaultThreadGroupSizes.XY)]
 [GeneratedComputeShaderDescriptor]
 internal readonly partial struct LookSaturationShader(
@@ -83,9 +35,9 @@ internal readonly partial struct LookSaturationShader(
 
         var index = (y * width) + x;
         var pixel = source[index];
-        float red = LookMath.Channel(pixel, 0);
-        float green = LookMath.Channel(pixel, 1);
-        float blue = LookMath.Channel(pixel, 2);
+        float red = GpuMath.Channel(pixel, 0);
+        float green = GpuMath.Channel(pixel, 1);
+        float blue = GpuMath.Channel(pixel, 2);
         var luma = (lumaRed * red) + (lumaGreen * green) + (lumaBlue * blue);
         var maximum = (int)Hlsl.Max(red, Hlsl.Max(green, blue));
         var minimum = (int)Hlsl.Min(red, Hlsl.Min(green, blue));
@@ -95,10 +47,10 @@ internal readonly partial struct LookSaturationShader(
             ? (1024 + ((amount * (255 - grey)) / 255)) / 1024.0f
             : saturation;
 
-        target[index] = LookMath.Pixel(
-            LookMath.RoundClip8(luma + (gain * (red - luma))),
-            LookMath.RoundClip8(luma + (gain * (green - luma))),
-            LookMath.RoundClip8(luma + (gain * (blue - luma))));
+        target[index] = GpuMath.Pixel(
+            GpuMath.RoundClip8(luma + (gain * (red - luma))),
+            GpuMath.RoundClip8(luma + (gain * (green - luma))),
+            GpuMath.RoundClip8(luma + (gain * (blue - luma))));
     }
 }
 
@@ -128,9 +80,9 @@ internal readonly partial struct LookVibranceShader(
 
         var index = (y * width) + x;
         var pixel = source[index];
-        float red = LookMath.Channel(pixel, 0);
-        float green = LookMath.Channel(pixel, 1);
-        float blue = LookMath.Channel(pixel, 2);
+        float red = GpuMath.Channel(pixel, 0);
+        float green = GpuMath.Channel(pixel, 1);
+        float blue = GpuMath.Channel(pixel, 2);
         var maximum = red > green ? (red > blue ? red : blue) : (green > blue ? green : blue);
         var minimum = red < green ? (red < blue ? red : blue) : (green < blue ? green : blue);
         var delta = maximum - minimum;
@@ -152,10 +104,10 @@ internal readonly partial struct LookVibranceShader(
 
         var luma = (lumaRed * red) + (lumaGreen * green) + (lumaBlue * blue);
 
-        target[index] = LookMath.Pixel(
-            LookMath.RoundClip8(luma + (factor * (red - luma))),
-            LookMath.RoundClip8(luma + (factor * (green - luma))),
-            LookMath.RoundClip8(luma + (factor * (blue - luma))));
+        target[index] = GpuMath.Pixel(
+            GpuMath.RoundClip8(luma + (factor * (red - luma))),
+            GpuMath.RoundClip8(luma + (factor * (green - luma))),
+            GpuMath.RoundClip8(luma + (factor * (blue - luma))));
     }
 
     private static float Hue(float red, float green, float blue, float maximum, float delta)
@@ -206,10 +158,10 @@ internal readonly partial struct LookTableShader(
         var index = (y * width) + x;
         var pixel = source[index];
 
-        target[index] = LookMath.Pixel(
-            table[LookMath.Channel(pixel, 0)],
-            table[LookMath.Channel(pixel, 1)],
-            table[LookMath.Channel(pixel, 2)]);
+        target[index] = GpuMath.Pixel(
+            table[GpuMath.Channel(pixel, 0)],
+            table[GpuMath.Channel(pixel, 1)],
+            table[GpuMath.Channel(pixel, 2)]);
     }
 }
 
@@ -241,7 +193,7 @@ internal readonly partial struct LookExposureShader(
 
         for (var channel = 0; channel < 3; channel++)
         {
-            var normalized = LookMath.Channel(pixel, channel) / 255.0f;
+            var normalized = GpuMath.Channel(pixel, channel) / 255.0f;
             var linear = normalized <= 0.04045f
                 ? normalized / 12.92f
                 : Hlsl.Pow((normalized + 0.055f) / 1.055f, 2.4f);
@@ -249,7 +201,7 @@ internal readonly partial struct LookExposureShader(
             var srgb = exposed <= 0.0031308f
                 ? exposed * 12.92f
                 : (1.055f * Hlsl.Pow(exposed, 1.0f / 2.4f)) - 0.055f;
-            result |= (uint)LookMath.RoundClip8(srgb * 255.0f) << (channel * 8);
+            result |= (uint)GpuMath.RoundClip8(srgb * 255.0f) << (channel * 8);
         }
 
         target[index] = result;
@@ -291,10 +243,10 @@ internal readonly partial struct LookVignetteShader(
         var factor = 1.0f - (strength * (1.0f - falloff));
         var pixel = source[index];
 
-        target[index] = LookMath.Pixel(
-            LookMath.RoundClip8(LookMath.Channel(pixel, 0) * factor),
-            LookMath.RoundClip8(LookMath.Channel(pixel, 1) * factor),
-            LookMath.RoundClip8(LookMath.Channel(pixel, 2) * factor));
+        target[index] = GpuMath.Pixel(
+            GpuMath.RoundClip8(GpuMath.Channel(pixel, 0) * factor),
+            GpuMath.RoundClip8(GpuMath.Channel(pixel, 1) * factor),
+            GpuMath.RoundClip8(GpuMath.Channel(pixel, 2) * factor));
     }
 }
 
@@ -320,9 +272,9 @@ internal readonly partial struct LookGlowMaskShader(
 
         var index = (y * width) + x;
         var pixel = source[index];
-        float red = LookMath.Channel(pixel, 0);
-        float green = LookMath.Channel(pixel, 1);
-        float blue = LookMath.Channel(pixel, 2);
+        float red = GpuMath.Channel(pixel, 0);
+        float green = GpuMath.Channel(pixel, 1);
+        float blue = GpuMath.Channel(pixel, 2);
         var luma = ((0.299f * red) + (0.587f * green) + (0.114f * blue)) / 255.0f;
         float gate;
 
@@ -332,13 +284,13 @@ internal readonly partial struct LookGlowMaskShader(
         }
         else
         {
-            gate = LookMath.Clamp((luma - threshold) / span, 0.0f, 1.0f);
+            gate = GpuMath.Clamp((luma - threshold) / span, 0.0f, 1.0f);
         }
 
-        target[index] = LookMath.Pixel(
-            LookMath.RoundClip8(red * gate),
-            LookMath.RoundClip8(green * gate),
-            LookMath.RoundClip8(blue * gate));
+        target[index] = GpuMath.Pixel(
+            GpuMath.RoundClip8(red * gate),
+            GpuMath.RoundClip8(green * gate),
+            GpuMath.RoundClip8(blue * gate));
     }
 }
 
@@ -361,7 +313,7 @@ internal readonly partial struct LookExtractChannelShader(
         }
 
         var index = (y * width) + x;
-        target[index] = (uint)LookMath.Channel(source[index], channel);
+        target[index] = (uint)GpuMath.Channel(source[index], channel);
     }
 }
 
@@ -387,10 +339,10 @@ internal readonly partial struct LookAddPlaneShader(
 
         var index = (y * width) + x;
         var pixel = source[index];
-        var value = LookMath.Channel(pixel, channel) + (brightness * (plane[index] & 0xFFu));
+        var value = GpuMath.Channel(pixel, channel) + (brightness * (plane[index] & 0xFFu));
 
         target[index] = (pixel & ~(0xFFu << (channel * 8))) |
-            ((uint)LookMath.RoundClip8(value) << (channel * 8));
+            ((uint)GpuMath.RoundClip8(value) << (channel * 8));
     }
 }
 
@@ -435,9 +387,9 @@ internal readonly partial struct LookToYCbCrShader(
 
         var index = (y * width) + x;
         var pixel = source[index];
-        float red = LookMath.Channel(pixel, 0);
-        float green = LookMath.Channel(pixel, 1);
-        float blue = LookMath.Channel(pixel, 2);
+        float red = GpuMath.Channel(pixel, 0);
+        float green = GpuMath.Channel(pixel, 1);
+        float blue = GpuMath.Channel(pixel, 2);
 
         luma[index] = (0.299f * red) + (0.587f * green) + (0.114f * blue);
         blueChroma[index] = (-0.168736f * red) - (0.331264f * green) + (0.5f * blue);
@@ -465,7 +417,7 @@ internal readonly partial struct LookToBytePlaneShader(
         }
 
         var index = (y * width) + x;
-        target[index] = (uint)LookMath.RoundClip8(plane[index] + bias);
+        target[index] = (uint)GpuMath.RoundClip8(plane[index] + bias);
     }
 }
 
@@ -583,12 +535,12 @@ internal readonly partial struct LookUnsharpShader(
 
         for (var channel = 0; channel < 3; channel++)
         {
-            var original = LookMath.Channel(pixel, channel);
-            var difference = original - LookMath.Channel(blur, channel);
+            var original = GpuMath.Channel(pixel, channel);
+            var difference = original - GpuMath.Channel(blur, channel);
             // Le CPU divise deux entiers puis tronque : le GPU doit faire de
             // même, sinon trois unsharp enchaînés dérivent de plusieurs niveaux.
             var value = difference > threshold || difference < -threshold
-                ? LookMath.Clip8(original + ((difference * percent) / 100))
+                ? GpuMath.Clip8(original + ((difference * percent) / 100))
                 : original;
             result |= (uint)value << (channel * 8);
         }
@@ -628,10 +580,10 @@ internal readonly partial struct LookYCbCrCombineShader(
         var cb = blueChroma[index];
         var cr = redChroma[index];
 
-        target[index] = LookMath.Pixel(
-            LookMath.RoundClip8(l + (1.402f * cr)),
-            LookMath.RoundClip8(l - (0.344136f * cb) - (0.714136f * cr)),
-            LookMath.RoundClip8(l + (1.772f * cb)));
+        target[index] = GpuMath.Pixel(
+            GpuMath.RoundClip8(l + (1.402f * cr)),
+            GpuMath.RoundClip8(l - (0.344136f * cb) - (0.714136f * cr)),
+            GpuMath.RoundClip8(l + (1.772f * cb)));
     }
 }
 
@@ -670,9 +622,9 @@ internal readonly partial struct LookBandCombineShader(
         }
 
         var pixel = source[index];
-        target[index] = LookMath.Pixel(
-            LookMath.RoundClip8(LookMath.Channel(pixel, 0) + delta),
-            LookMath.RoundClip8(LookMath.Channel(pixel, 1) + delta),
-            LookMath.RoundClip8(LookMath.Channel(pixel, 2) + delta));
+        target[index] = GpuMath.Pixel(
+            GpuMath.RoundClip8(GpuMath.Channel(pixel, 0) + delta),
+            GpuMath.RoundClip8(GpuMath.Channel(pixel, 1) + delta),
+            GpuMath.RoundClip8(GpuMath.Channel(pixel, 2) + delta));
     }
 }
