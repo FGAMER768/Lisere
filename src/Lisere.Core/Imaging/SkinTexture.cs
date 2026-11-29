@@ -1,4 +1,3 @@
-using Lisere.Core.Enhancement;
 
 namespace Lisere.Core.Imaging;
 

@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using System.Windows.Media;
@@ -19,7 +18,6 @@ using Lisere.Video.Hardware;
 using Lisere.Video.Preview;
 using Lisere.Video.Probing;
 using Lisere.Video.Rendering;
-using Lisere.Video.Presets;
 using Lisere.Video.TikTok;
 
 namespace Lisere.ViewModels;

@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Lisere.Core.Enhancement;
 
 namespace Lisere.Models;
 

@@ -1,4 +1,3 @@
-using Lisere.Core.Enhancement;
 using Lisere.Core.Imaging;
 using Lisere.Services;
 

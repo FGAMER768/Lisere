@@ -1,10 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Windows.Media;
 using Lisere.Core.Grading;
-using Lisere.Video.Probing;
 using Lisere.Video.Rendering;
 
 namespace Lisere.Services;

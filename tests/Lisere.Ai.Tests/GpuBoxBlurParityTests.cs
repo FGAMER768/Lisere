@@ -1,7 +1,6 @@
 using System.Runtime.Versioning;
 using ComputeSharp;
 using Lisere.Ai.Enhancement.Gpu;
-using Xunit;
 using Xunit.Abstractions;
 
 namespace Lisere.Ai.Tests;
